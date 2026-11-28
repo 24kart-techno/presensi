@@ -261,7 +261,7 @@ function tabGuru() {
   let data = [];
   $('isi').innerHTML = `<div class="card"><h2>Tambah atau ubah guru</h2><div class="row"><div><label for="gu">Username</label><input id="gu"></div><div><label for="gn">Nama</label><input id="gn"></div><div><label for="gp">Password awal</label><input id="gp"></div><button class="gold" id="gs">Simpan</button></div></div>
   <div class="card"><h2>Impor massal</h2><div class="row"><button class="ghost" id="tpl">Unduh templat (.xlsx)</button><div><label for="fi">Unggah file isian (.xlsx)</label><input id="fi" type="file" accept=".xlsx,.xls,.csv"></div></div></div><div id="m"></div>
-  <div class="card"><div class="row"><h2 style="flex:1">Daftar guru</h2><button class="del" id="hp">Hapus yang dicentang</button><button class="del" id="hs">Hapus semua guru</button></div><div class="wrap" id="gl"></div></div>`;
+  <div class="card"><div class="row"><h2 style="flex:1">Daftar guru</h2><button class="del" id="hp">Hapus yang dicentang</button></div><div class="wrap" id="gl"></div></div>`;
   const muat = async () => {
     try {
       data = await api('guruList');
@@ -282,16 +282,15 @@ function tabGuru() {
     } else if (await appConfirm(`Hapus guru ${x.nama} (${x.username})? Jadwal mengajarnya ikut dihapus.`, 'Hapus')) hapus('guruHapus', {usernames: [x.username]});
   };
   $('hp').onclick = async () => { const u = terpilih('gl'); if (!u.length) return note('m', 'Centang guru yang akan dihapus.', 'err'); if (await appConfirm(`Hapus ${u.length} guru beserta jadwal mengajarnya?`, 'Hapus')) hapus('guruHapus', {usernames: u}); };
-  $('hs').onclick = async () => { if (await konfirmKetik('Seluruh akun guru beserta jadwal mengajarnya akan dihapus.')) hapus('guruHapusSemua'); };
   muat();
 }
 
 function tabJadwal() {
   let dm = [], dj = [], pakai = {};
   $('isi').innerHTML = `<div class="card"><h2>Mata pelajaran</h2><p class="mut">Mapel otomatis terdaftar saat jadwal diunggah. Formulir ini hanya untuk menambah mapel lebih awal atau mengubah nama mapel dari kode yang sama.</p><div class="row"><div><label for="mk">Kode</label><input id="mk" placeholder="MTK"></div><div><label for="mn">Nama mapel</label><input id="mn"></div><button class="gold" id="ms">Simpan</button></div>
-  <div class="row" style="margin-top:12px"><h2 style="flex:1;margin:0">Daftar mapel</h2><button class="del" id="mh">Hapus yang dicentang</button><button class="del" id="ma">Hapus semua mapel</button></div><div class="wrap" id="ml" style="margin-top:8px"></div></div>
+  <div class="row" style="margin-top:12px"><h2 style="flex:1;margin:0">Daftar mapel</h2><button class="del" id="mh">Hapus yang dicentang</button></div><div class="wrap" id="ml" style="margin-top:8px"></div></div>
   <div class="card"><h2>Jadwal mengajar (impor massal)</h2><p class="mut">Kolom: hari, jam_mulai, jam_selesai, kelas, mapel (tulis nama mapel, mis. Matematika), guru_username. Mapel baru otomatis terdaftar lengkap dengan kodenya; kelas dan guru harus sudah terdaftar.</p><div class="row"><button class="ghost" id="tpl">Unduh templat (.xlsx)</button><div><label for="fi">Unggah file isian</label><input id="fi" type="file" accept=".xlsx,.xls,.csv"></div></div></div><div id="m"></div>
-  <div class="card"><div class="row"><h2 style="flex:1">Daftar jadwal</h2><button class="del" id="hp">Hapus yang dicentang</button><button class="del" id="hs">Hapus semua jadwal</button></div><div class="wrap" id="jl"></div></div>`;
+  <div class="card"><div class="row"><h2 style="flex:1">Daftar jadwal</h2><button class="del" id="hp">Hapus yang dicentang</button></div><div class="wrap" id="jl"></div></div>`;
   const muat = async () => {
     try {
       [dm, dj] = await Promise.all([api('mapelList'), api('jadwalList')]);
@@ -319,7 +318,6 @@ function tabJadwal() {
     } else if (await appConfirm(`Hapus mapel ${x.nama_mapel}?` + (n ? ` ${n} jadwal yang memakainya ikut dihapus.` : ''), 'Hapus')) aman(() => api('mapelHapus', {kodes: [x.kode]}), infoMapel);
   };
   $('mh').onclick = async () => { const k = terpilih('ml'); if (!k.length) return note('m', 'Centang mapel yang akan dihapus.', 'err'); if (await appConfirm(`Hapus ${k.length} mapel beserta jadwal yang memakainya?`, 'Hapus')) aman(() => api('mapelHapus', {kodes: k}), infoMapel); };
-  $('ma').onclick = async () => { if (await konfirmKetik('Seluruh mapel dan seluruh jadwal mengajar akan dihapus.')) aman(() => api('mapelHapusSemua'), infoMapel); };
   // ---- jadwal: ubah, hapus, hapus terpilih, hapus semua
   $('jl').onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return; const x = dj[+b.dataset.i];
@@ -330,7 +328,6 @@ function tabJadwal() {
     } else if (await appConfirm(`Hapus jadwal ${x.hari} ${x.jam_mulai}-${x.jam_selesai} kelas ${x.kelas}?`, 'Hapus')) aman(() => api('jadwalHapus', {baris: [x.baris]}), () => 'Jadwal dihapus.');
   };
   $('hp').onclick = async () => { const b = terpilih('jl').map(Number); if (!b.length) return note('m', 'Centang jadwal yang akan dihapus.', 'err'); if (await appConfirm(`Hapus ${b.length} jadwal?`, 'Hapus')) aman(() => api('jadwalHapus', {baris: b}), () => `${b.length} jadwal dihapus.`); };
-  $('hs').onclick = async () => { if (await konfirmKetik('Seluruh jadwal mengajar akan dihapus.')) aman(() => api('jadwalHapusSemua'), n => `${n} jadwal dihapus.`); };
   muat();
 }
 
@@ -338,7 +335,7 @@ let siswaData = [];
 function tabSiswa() {
   $('isi').innerHTML = `<div class="card"><h2>Tambah siswa</h2><div class="row"><div><label for="su">Username</label><input id="su"></div><div><label for="sn">Nama</label><input id="sn"></div><div><label for="sk">Kelas (nama bebas, mis. X IPA 1)</label><input id="sk"></div><div><label for="sl">Level</label><select id="sl"><option value="">Otomatis dari nama kelas</option><option>X</option><option>XI</option><option>XII</option></select></div><div><label for="sh">No HP orang tua</label><input id="sh" placeholder="62812..."></div><div><label for="sp">Password awal</label><input id="sp" placeholder="kosong = acak"></div><button class="gold" id="ss">Simpan</button></div></div>
   <div class="card"><h2>Impor massal</h2><div class="row"><button class="ghost" id="tpl">Unduh templat (.xlsx)</button><div><label for="fi">Unggah file isian (.xlsx)</label><input id="fi" type="file" accept=".xlsx,.xls,.csv"></div></div></div><div id="m"></div>
-  <div class="card"><div class="row"><div><label for="lv">Level</label><select id="lv"><option>X</option><option>XI</option><option>XII</option></select></div><button class="del" id="hp">Hapus yang dicentang</button><button class="del" id="hl">Hapus semua level ini</button><button class="del" id="hs">Hapus semua level</button></div><div class="wrap" id="tb"></div></div>`;
+  <div class="card"><div class="row"><div><label for="lv">Level</label><select id="lv"><option>X</option><option>XI</option><option>XII</option></select></div><button class="del" id="hp">Hapus yang dicentang</button></div><div class="wrap" id="tb"></div></div>`;
   $('lv').onchange = muat;
   $('ss').onclick = () => kirim([{username: $('su').value, nama: $('sn').value, kelas: $('sk').value, level: $('sl').value, no_hp_ortu: $('sh').value, password: $('sp').value}]);
   $('tpl').onclick = () => unduhTemplat('templat_siswa.xlsx', 'Siswa', ['username', 'nama', 'kelas', 'level', 'no_hp_ortu', 'password_awal'], ['1234567890', 'Contoh Nama', 'X IPA 1', 'X', '6281234567890', ''], [0, 4]);
@@ -346,8 +343,6 @@ function tabSiswa() {
   async function kirim(rows) { if (await kirimMassal(rows, 'siswaImport', 'm', 'siswa')) muat(); }
   const hapus = async (act, p) => { try { const n = await api(act, p); note('m', `${n} siswa dihapus.`, 'ok'); muat(); } catch (er) { note('m', esc(er.message), 'err'); } };
   $('hp').onclick = async () => { const u = terpilih('tb'); if (!u.length) return note('m', 'Centang siswa yang akan dihapus.', 'err'); if (await appConfirm(`Hapus ${u.length} siswa beserta akunnya?`, 'Hapus')) hapus('siswaHapus', {usernames: u}); };
-  $('hl').onclick = async () => { if (await konfirmKetik(`Semua siswa level ${$('lv').value} beserta akunnya akan dihapus.`)) hapus('siswaHapusSemua', {level: $('lv').value}); };
-  $('hs').onclick = async () => { if (await konfirmKetik('Semua siswa di semua level (X, XI, XII) beserta akunnya akan dihapus.')) hapus('siswaHapusSemua', {level: 'SEMUA'}); };
   $('tb').onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return; const s = siswaData[+b.dataset.i];
     if (b.dataset.a === 'r') {
