@@ -6,35 +6,66 @@
 <title>Presensi Sekolah</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2ef;--ink:#10282a;--mut:#5d7274;--card:#fff;--line:#d5dfdb;--gold:#d9a400;--goldd:#8a6800;--bad:#b3261e;--ok:#17734a}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1b1c;--ink:#e6efec;--mut:#93a9aa;--card:#142628;--line:#264144;--gold:#f0b90b;--goldd:#f0b90b;--bad:#ff8a80;--ok:#6fd8a4}}
+/* Palet: espresso, cokelat, dan emas. Garis/garis tepi memakai cokelat tua; tiap peran punya nuansa sendiri. */
+:root{--bg:#f6f1e7;--ink:#2a1a10;--mut:#7b6650;--card:#fffdf9;--line:#ddd0b8;--gold:#c9a227;--gold2:#e8cc68;--gold-ink:#2a1a10;--goldd:#8a6d12;--bar:#2a1a10;--bar-ink:#f4e8c8;--bad:#a8281c;--ok:#1f6f46;--shadow:0 1px 2px rgba(42,26,16,.07),0 8px 20px -12px rgba(42,26,16,.25)}
+body.t-admin{--bar:#1c110a;--bg:#f3eee4;--ink:#241509;--line:#d6c9ae;--gold:#c9a227;--gold2:#e8cc68}   /* admin: hitam kecokelatan + emas antik */
+body.t-guru{--bar:#5b3a21;--bg:#f7efe2;--ink:#32200f;--line:#e0d0b4;--gold:#b9852f;--gold2:#dbae5c}  /* guru: cokelat cokelat tua + perunggu */
+body.t-siswa{--bar:#8b5e34;--bg:#fcf7ea;--ink:#3b2514;--line:#eadcbc;--gold:#e2b43d;--gold2:#f2d072}  /* siswa: karamel + emas cerah */
+@media(prefers-color-scheme:dark){
+:root,body,body.t-login,body.t-admin,body.t-guru,body.t-siswa{--bg:#17100a;--ink:#f3e8d0;--mut:#b9a584;--card:#241911;--line:#3d2d1e;--gold:#e0b83f;--gold2:#f0d27a;--goldd:#e0b83f;--gold-ink:#241509;--bar:#0f0a06;--bar-ink:#f4e8c8;--bad:#ff9a8f;--ok:#79d9a5;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 20px -12px rgba(0,0,0,.6)}
+body.t-admin{--bar:#0b0704}
+body.t-guru{--bar:#3a2414;--gold:#d19b45;--gold2:#e4b869}
+body.t-siswa{--bar:#5a3a1c;--gold:#ecc04d;--gold2:#f5d885}
+body.t-login{background:radial-gradient(900px 500px at 50% -10%,#3a2a14 0,transparent 65%),#17100a}
+}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+body.t-login{background:radial-gradient(900px 500px at 50% -10%,#fff6dc 0,transparent 65%),linear-gradient(#f6f1e7,#ece1ca)}
 main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:16px}
-footer{text-align:center;color:var(--mut);font-size:12px;padding:16px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:16px;border-top:1px solid var(--line)}
 .logo{object-fit:contain;display:block}
 .login{max-width:380px;margin:8vh auto 0;text-align:center}
-.login h1{font-size:26px;font-weight:800;margin:12px 0 2px}
+.login .logo{margin-left:auto;margin-right:auto}
+.login h1{font-size:26px;font-weight:800;margin:12px 0 2px;letter-spacing:.01em}
 .motto{color:var(--mut);margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;text-align:left}
+.motto::after{content:"";display:block;width:64px;height:2px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;text-align:left;box-shadow:var(--shadow)}
+.login .card{border-top:3px solid var(--gold)}
 label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
 input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
 button{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
-button.gold{background:var(--gold);color:#201700}button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.del{background:var(--bad);color:#fff}
+button:hover{filter:brightness(1.08)}
+button.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink);box-shadow:inset 0 0 0 1px rgba(42,26,16,.18)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.del{background:var(--bad);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--ink);color:var(--bg)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bar);color:var(--bar-ink);border-bottom:3px solid var(--gold)}
 .bar b{flex:1;font-size:16px}.bar .logo{background:#fff;border-radius:6px;padding:2px}
-.bar button{background:transparent;color:var(--bg);border:1px solid var(--mut)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line)}.tabs button.on{background:var(--gold);color:#201700;border-color:var(--gold)}
+.bar button{background:transparent;color:var(--bar-ink);border:1px solid rgba(244,232,200,.35)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tabs button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink);border-color:var(--gold)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:130px}.row>button{flex:0 0 auto}
-.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);border-bottom:2px solid var(--line)}
+tr:hover td{background:rgba(201,162,39,.07)}
 .msg{padding:10px;border-radius:8px;margin:10px 0;background:var(--bg);border:1px solid var(--line)}.msg.err{color:var(--bad);border-color:var(--bad)}.msg.ok{color:var(--ok);border-color:var(--ok)}
 .mut{color:var(--mut)}h2{margin:0 0 8px;font-size:18px}
 .sm{padding:5px 10px;font-size:13px}
+#ov{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-weight:600;text-align:center;padding:16px}
+#ov.on{display:flex}
+#ov.vis{background:rgba(26,16,9,.55)}
+#ov .spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:var(--gold);animation:sp .8s linear infinite;visibility:hidden}
+#ov span{visibility:hidden}
+#ov.vis .spin,#ov.vis span{visibility:visible}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#ov .spin{animation-duration:2.4s}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="ov" role="status" aria-live="polite"><div class="spin"></div><span id="ovt">Memproses…</span></div>
 <footer id="foot"></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -47,14 +78,33 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tgl = d => d.toLocaleDateString('sv-SE'); // yyyy-MM-dd
 
-async function api(action, data = {}) {
-  const r = await fetch(API_URL, {method: 'POST', body: JSON.stringify({action, token: sess && sess.token, ...data})}); // text/plain: tanpa preflight
-  const j = await r.json();
-  if (!j.ok) {
-    if (j.error === 'SESI_HABIS') { keluar(); throw new Error('Sesi berakhir, silakan masuk lagi.'); }
-    throw new Error(j.error);
+// Layar proses: memblokir semua klik selama ada permintaan berjalan (tampil setelah 0,3 detik agar tidak berkedip).
+let sibuk = 0, tShow = null, tHide = null;
+function sibukMulai() {
+  clearTimeout(tHide);
+  if (sibuk++ === 0) {
+    const o = $('ov');
+    if (!o.classList.contains('on')) { $('ovt').textContent = 'Memproses…'; o.className = 'on'; tShow = setTimeout(() => o.classList.add('vis'), 300); }
   }
-  return j.data;
+  const a = document.activeElement; if (a && a.tagName !== 'BODY' && a.blur) a.blur();
+}
+function sibukSelesai() {
+  if (--sibuk > 0) return; sibuk = 0;
+  tHide = setTimeout(() => { if (!sibuk) { clearTimeout(tShow); $('ov').className = ''; } }, 200);
+}
+document.addEventListener('keydown', e => { if (sibuk > 0 && e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+
+async function api(action, data = {}, opsi = {}) {
+  if (!opsi.diam) sibukMulai();
+  try {
+    const r = await fetch(API_URL, {method: 'POST', body: JSON.stringify({action, token: sess && sess.token, ...data})}); // text/plain: tanpa preflight
+    const j = await r.json();
+    if (!j.ok) {
+      if (j.error === 'SESI_HABIS') { keluar(); throw new Error('Sesi berakhir, silakan masuk lagi.'); }
+      throw new Error(j.error);
+    }
+    return j.data;
+  } finally { if (!opsi.diam) sibukSelesai(); }
 }
 const logoImg = (h) => info.logo ? `<img class="logo" src="${info.logo}" alt="Logo ${esc(info.nama_app)}" style="height:${h}px;width:${h}px">` : '';
 function pasangInfo() { document.title = info.nama_app; $('foot').textContent = info.copyright; }
@@ -84,10 +134,11 @@ function pasangCentang(id) {
   cbs().forEach(c => c.onchange = () => { ca.checked = cbs().every(x => x.checked); });
 }
 const kotakSemua = '<input type="checkbox" class="ca" title="Pilih semua" aria-label="Pilih semua">';
-function note(id, t, cls) { $(id).innerHTML = t ? `<div class="msg ${cls || ''}">${t}</div>` : ''; }
+function note(id, t, cls) { if (!cls && t && $('ov').classList.contains('on')) $('ovt').textContent = String(t).replace(/<[^>]*>/g, ''); $(id).innerHTML = t ? `<div class="msg ${cls || ''}">${t}</div>` : ''; }
 
 // ====== LOGIN ======
 function halamanLogin() {
+  document.body.className = 't-login';
   $('app').innerHTML = `<main><div class="login">${logoImg(96)}<h1>${esc(info.nama_app)}</h1><p class="motto">${esc(info.motto)}</p>
   <div class="card"><label for="u">Username</label><input id="u" autocomplete="username"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
   <div id="m"></div><button class="gold" id="go" style="width:100%;margin-top:12px">Masuk</button></div></div></main>`;
@@ -102,7 +153,8 @@ function keluar() { sess = null; localStorage.removeItem('sess'); halamanLogin()
 
 // ====== KERANGKA DASHBOARD ======
 function kerangka(judul, tabs, isi) {
-  $('app').innerHTML = `<div class="bar">${logoImg(36)}<b>${esc(info.nama_app)} · ${judul}</b><span class="mut" style="color:var(--bg)">${esc(sess.user.nama)}</span><button id="pw">Password</button><button id="out">Keluar</button></div>
+  document.body.className = 't-' + sess.user.peran;
+  $('app').innerHTML = `<div class="bar">${logoImg(36)}<b>${esc(info.nama_app)} · ${judul}</b><span style="color:var(--bar-ink);opacity:.85">${esc(sess.user.nama)}</span><button id="pw">Password</button><button id="out">Keluar</button></div>
   <main>${tabs ? '<div class="tabs" id="tabs"></div>' : ''}<div id="isi"></div></main>`;
   $('out').onclick = keluar;
   $('pw').onclick = async () => { const v = await dlg({judul: 'Ganti password', pesan: 'Password baru minimal 6 karakter.', fields: [{label: 'Password lama', type: 'password'}, {label: 'Password baru', type: 'password'}], ya: 'Simpan', batal: true}); if (!v) return; try { await api('gantiPassword', {lama: v[0], baru: v[1]}); appAlert('Password berhasil diganti.'); } catch (e) { appAlert(e.message, 'Gagal'); } };
@@ -114,16 +166,23 @@ function dashboard() {
   const p = sess.user.peran;
   if (p === 'admin') return dashAdmin();
   if (p === 'guru') return dashGuru();
-  dashSiswa(); return kartuPresensi();
+  return dashSiswa();
 }
 
-// ====== SISWA: laporan harian / mingguan / bulanan ======
+// ====== SISWA: identitas + menu (Presensi hari ini, Pengajuan sakit/izin, Laporan presensi saya) ======
+const bukaTab = nama => { const b = [...document.querySelectorAll('#tabs button')].find(x => x.textContent === nama); if (b) b.click(); };
 function dashSiswa() {
-  kerangka('Dashboard Siswa', null, '');
-  $('isi').innerHTML = `<div class="card"><h2>Halo, ${esc(sess.user.nama)}</h2><div class="mut">Kelas ${esc(sess.user.kelas)}</div></div>
-  <div class="card"><h2>Laporan presensi saya</h2><div class="row"><button data-r="h">Hari ini</button><button data-r="m">7 hari</button><button data-r="b">Bulan ini</button></div>
+  kerangka('Dashboard Siswa', {'Presensi hari ini': tabSiswaPresensi, 'Pengajuan sakit/izin': tabSiswaIzin, 'Laporan presensi saya': tabSiswaLaporan}, '');
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML = `<h2 style="margin:0">Halo, ${esc(sess.user.nama)}</h2><div class="mut">Kelas ${esc(sess.user.kelas)} · Username ${esc(sess.user.username)}</div>`;
+  $('tabs').before(c);
+}
+function tabSiswaPresensi() { $('isi').innerHTML = '<div class="card" id="kp"></div>'; kartuPresensi(true); }
+function tabSiswaIzin() { $('isi').innerHTML = '<div class="card" id="ki"></div>'; kartuIzin(); }
+function tabSiswaLaporan() {
+  $('isi').innerHTML = `<div class="card"><h2>Laporan presensi saya</h2><div class="row"><button data-r="h">Hari ini</button><button data-r="m">7 hari</button><button data-r="b">Bulan ini</button></div>
   <div class="row" style="margin-top:8px"><div><label for="d1">Dari</label><input id="d1" type="date"></div><div><label for="d2">Sampai</label><input id="d2" type="date"></div><button class="ghost" id="cari">Tampilkan</button></div>
-  <div id="m"></div><div class="wrap" id="hasil"></div></div>`;
+  <div id="m"></div><h2 style="margin-top:14px">Presensi masuk dan pulang</h2><div class="wrap" id="hasil"></div><h2 style="margin-top:18px">Kehadiran per mata pelajaran</h2><div class="wrap" id="hasilm"></div></div>`;
   const set = (a, b) => { $('d1').value = tgl(a); $('d2').value = tgl(b); muat(); };
   document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
     const n = new Date(), r = b.dataset.r;
@@ -133,37 +192,53 @@ function dashSiswa() {
   async function muat() {
     note('m', 'Memuat…');
     try {
-      const d = await api('laporanSaya', {dari: $('d1').value, sampai: $('d2').value});
+      const p = {dari: $('d1').value, sampai: $('d2').value}, [d, mp] = await Promise.all([api('laporanSaya', p), api('laporanMapelSaya', p)]);
       note('m', '');
-      $('hasil').innerHTML = d.length ? `<table><tr><th>Tanggal</th><th>Jam</th><th>Jenis</th><th>Status</th><th>Skor wajah</th><th>Jarak (m)</th></tr>${d.map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(x.jam)}</td><td>${esc(x.jenis)}</td><td>${esc(x.status)}</td><td>${esc(x.skor)}</td><td>${esc(x.jarak)}</td></tr>`).join('')}</table>` : '<p class="mut">Belum ada data presensi pada rentang ini.</p>';
+      $('hasil').innerHTML = d.length ? `<table><tr><th>Tanggal</th><th>Jam</th><th>Jenis</th><th>Status</th><th>Skor wajah</th><th>Jarak (m)</th></tr>${d.map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(x.jam)}</td><td>${esc(x.jenis)}</td><td>${esc(x.status)}</td><td>${esc(x.skor)}</td><td>${esc(x.jarak)}</td></tr>`).join('')}</table>` : '<p class="mut">Belum ada data presensi masuk/pulang pada rentang ini.</p>';
+      const sum = {}; mp.forEach(x => { const s = sum[x.mapel] = sum[x.mapel] || {H: 0, S: 0, I: 0, A: 0}; if (s[x.status] !== undefined) s[x.status]++; });
+      $('hasilm').innerHTML = mp.length ? `<table><tr><th>Mapel</th><th>H</th><th>S</th><th>I</th><th>A</th></tr>${Object.keys(sum).sort().map(k => `<tr><td>${esc(k)}</td><td>${sum[k].H}</td><td>${sum[k].S}</td><td>${sum[k].I}</td><td>${sum[k].A}</td></tr>`).join('')}</table>
+        <details style="margin-top:8px"><summary>Rincian per tanggal</summary><table><tr><th>Tanggal</th><th>Mapel</th><th>Pertemuan</th><th>Status</th><th>Alasan</th></tr>${mp.map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(x.mapel)}</td><td>${esc(x.pertemuan)}</td><td>${esc(x.status)}</td><td style="white-space:normal">${esc(x.alasan)}</td></tr>`).join('')}</table></details>` : '<p class="mut">Belum ada presensi mata pelajaran pada rentang ini.</p>';
     } catch (e) { note('m', esc(e.message), 'err'); }
   }
   document.querySelector('[data-r=h]').click();
 }
 
 // ====== GURU: presensi mapel + rekap ======
-function dashGuru() { kerangka('Dashboard Guru', {'Presensi mapel': tabPresensi, 'Rekap': tabRekap}, ''); }
+function dashGuru() { kerangka('Dashboard Guru', {'Presensi mapel': tabPresensi, 'Riwayat dan koreksi': tabRiwayat, 'Jadwal saya': tabJadwalGuru, 'Rekap': tabRekap}, ''); }
 const opsiKM = l => l.map((x, i) => `<option value="${i}">${esc(x.kelas)} · ${esc(x.nama_mapel)}</option>`).join('');
 async function ambilKM() {
   const km = await api('guruKelas');
   if (!km.length) $('isi').innerHTML = '<div class="card"><p class="mut">Belum ada jadwal mengajar. Admin mengisinya di menu Mapel dan Jadwal.</p></div>';
   return km;
 }
+let ubahCtx = null;
 async function tabPresensi() {
   let km; try { km = await ambilKM(); } catch (e) { return note('isi', esc(e.message), 'err'); }
   if (!km.length) return;
-  $('isi').innerHTML = `<div class="card"><div class="row"><div><label for="km">Kelas dan mapel</label><select id="km">${opsiKM(km)}</select></div><div><label for="pt">Pertemuan ke-</label><input id="pt" type="number" min="1" step="1" value="1"></div><div><label for="tg">Tanggal</label><input id="tg" type="date" value="${tgl(new Date())}"></div><button class="gold" id="mu">Muat siswa</button></div></div><div id="m"></div><div id="dft"></div>`;
-  let st = {}, ctx = null;
+  const ub = ubahCtx; ubahCtx = null;
+  $('isi').innerHTML = `<div class="card"><div class="row"><div><label for="km">Kelas dan mapel</label><select id="km">${opsiKM(km)}</select></div><div><label for="pt">Pertemuan ke-</label><select id="pt"></select></div><div><label for="tg">Tanggal</label><input id="tg" type="date" value="${tgl(new Date())}"></div><button class="gold" id="mu">Muat siswa</button></div></div><div id="m"></div><div id="dft"></div>`;
+  let st = {}, ctx = null, editing = !!ub;
+  // pertemuan yang sudah dipresensi tidak bisa dipilih; otomatis mengarah ke pertemuan pertama yang belum
+  const isiPertemuan = async () => {
+    const x = km[$('km').value];
+    try {
+      const rw = await api('riwayatPertemuan', {kelas: x.kelas, mapel: x.mapel}), sudah = {}; rw.forEach(p => sudah[p.pertemuan] = p);
+      const mx = Math.max(+info.pertemuan_kolom || 16, ...rw.map(p => p.pertemuan + 1)); let opt = '', pertama = 0;
+      for (let i = 1; i <= mx; i++) { if (sudah[i]) opt += `<option value="${i}" disabled>${i} - sudah (${esc(sudah[i].tanggal)})</option>`; else { if (!pertama) pertama = i; opt += `<option value="${i}">${i}</option>`; } }
+      $('pt').innerHTML = opt; $('pt').value = String(pertama);
+    } catch (e) { note('m', esc(e.message), 'err'); }
+  };
+  $('km').onchange = () => { $('dft').innerHTML = ''; isiPertemuan(); };
   $('mu').onclick = async () => {
-    const x = km[$('km').value]; ctx = {kelas: x.kelas, mapel: x.mapel, pertemuan: +$('pt').value, tanggal: $('tg').value};
-    if (!(Number.isInteger(ctx.pertemuan) && ctx.pertemuan >= 1)) return note('m', 'Pertemuan harus bilangan bulat mulai dari 1.', 'err');
+    const x = km[$('km').value]; ctx = {kelas: x.kelas, mapel: x.mapel, pertemuan: +$('pt').value, tanggal: $('tg').value, ubah: editing};
+    if (!(Number.isInteger(ctx.pertemuan) && ctx.pertemuan >= 1)) return note('m', 'Pilih pertemuan terlebih dahulu.', 'err');
     note('m', 'Memuat…');
     try {
       const d = await api('roster', ctx), key = 'dft|' + ctx.kelas + '|' + ctx.mapel + '|' + ctx.pertemuan, draft = JSON.parse(localStorage.getItem(key) || 'null');
-      st = {}; d.siswa.forEach(s => st[s.username] = {status: s.status, alasan: s.alasan});
-      if (draft) Object.keys(draft).forEach(k => { if (st[k]) st[k] = draft[k]; });
-      note('m', d.tersimpan ? 'Pertemuan ini sudah pernah disimpan. Menyimpan lagi akan menggantinya.' + (draft ? ' Draf perangkat dipakai.' : '') : (draft ? 'Draf di perangkat ini dipulihkan.' : ''));
-      $('dft').innerHTML = `<div class="card"><div class="row"><button class="ghost" id="sh">Semua hadir</button><button class="gold" id="sv">Simpan presensi</button></div><div class="wrap"><table><tr><th>Nama</th><th>Presensi masuk</th><th>Status</th><th>Alasan (jika S/I/A)</th></tr>${d.siswa.map(s => `<tr data-u="${esc(s.username)}"><td>${esc(s.nama)}</td><td>${s.masuk ? 'Sudah' : '<span class="mut">Belum</span>'}</td><td><select class="stt">${['H', 'S', 'I', 'A'].map(o => `<option${st[s.username].status === o ? ' selected' : ''}>${o}</option>`).join('')}</select></td><td><input class="als" value="${esc(st[s.username].alasan)}"></td></tr>`).join('')}</table></div><div id="rk" class="mut" style="margin-top:8px"></div></div>`;
+      st = {}; const iz = {}; d.siswa.forEach(s => { st[s.username] = {status: s.status, alasan: s.alasan}; if (s.izin) iz[s.username] = s.izin; });
+      if (draft) Object.keys(draft).forEach(k => { if (st[k] && !iz[k]) st[k] = draft[k]; });
+      note('m', editing ? `Mode koreksi pertemuan ${ctx.pertemuan}. Perubahan akan menggantikan data yang tersimpan.` : (draft ? 'Draf di perangkat ini dipulihkan.' : ''));
+      $('dft').innerHTML = `<div class="card"><div class="row"><button class="ghost" id="sh">Semua hadir</button><button class="gold" id="sv">Simpan presensi</button></div><div class="wrap"><table><tr><th>Nama</th><th>Presensi masuk</th><th>Status</th><th>Alasan (jika S/I/A)</th></tr>${d.siswa.map(s => `<tr data-u="${esc(s.username)}"><td>${esc(s.nama)}${iz[s.username] ? ` <span class="mut">(${esc(iz[s.username])} terverifikasi admin)</span>` : ''}</td><td>${s.masuk ? 'Sudah' : '<span class="mut">Belum</span>'}</td><td><select class="stt"${iz[s.username] ? ' disabled' : ''}>${['H', 'S', 'I', 'A'].map(o => `<option${st[s.username].status === o ? ' selected' : ''}>${o}</option>`).join('')}</select></td><td><input class="als" value="${esc(st[s.username].alasan)}"${iz[s.username] ? ' readonly' : ''}></td></tr>`).join('')}</table></div><div id="rk" class="mut" style="margin-top:8px"></div></div>`;
       const rk = () => { const c = {H: 0, S: 0, I: 0, A: 0}; Object.values(st).forEach(v => c[v.status]++); $('rk').textContent = `H ${c.H} · S ${c.S} · I ${c.I} · A ${c.A}`; };
       const simpanDraft = () => { localStorage.setItem(key, JSON.stringify(st)); rk(); };
       document.querySelectorAll('#dft tr[data-u]').forEach(tr => {
@@ -171,14 +246,47 @@ async function tabPresensi() {
         tr.querySelector('.stt').onchange = e => { st[u].status = e.target.value; simpanDraft(); };
         tr.querySelector('.als').oninput = e => { st[u].alasan = e.target.value; simpanDraft(); };
       });
-      $('sh').onclick = () => { Object.keys(st).forEach(u => st[u] = {status: 'H', alasan: ''}); localStorage.removeItem(key); $('mu').click(); };
+      $('sh').onclick = () => { document.querySelectorAll('#dft tr[data-u]').forEach(tr => { if (tr.querySelector('.stt').disabled) return; const u = tr.dataset.u; st[u] = {status: 'H', alasan: ''}; tr.querySelector('.stt').value = 'H'; tr.querySelector('.als').value = ''; }); simpanDraft(); };
       $('sv').onclick = async () => {
-        try { const n = await api('presensiSimpan', {...ctx, items: Object.keys(st).map(u => ({username: u, ...st[u]}))}); localStorage.removeItem(key); note('m', `Presensi ${n} siswa tersimpan.`, 'ok'); }
-        catch (e) { note('m', esc(e.message), 'err'); }
+        try {
+          const n = await api('presensiSimpan', {...ctx, items: Object.keys(st).map(u => ({username: u, ...st[u]}))}); localStorage.removeItem(key);
+          if (editing) return note('m', `Koreksi pertemuan ${ctx.pertemuan} tersimpan (${n} siswa).`, 'ok');
+          $('dft').innerHTML = ''; await isiPertemuan(); note('m', `Pertemuan ${ctx.pertemuan} tersimpan (${n} siswa). Pilihan pertemuan berpindah ke yang berikutnya.`, 'ok');
+        } catch (e) { note('m', esc(e.message), 'err'); }
       };
       rk();
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
+  if (ub) { // dari menu Riwayat dan koreksi
+    const idx = km.findIndex(x => x.kelas === ub.kelas && x.mapel === ub.mapel); $('km').value = String(Math.max(idx, 0)); $('km').disabled = true;
+    $('pt').innerHTML = `<option value="${ub.pertemuan}">${ub.pertemuan} (koreksi)</option>`; $('pt').disabled = true; $('tg').value = ub.tanggal; $('mu').click();
+  } else await isiPertemuan();
+}
+
+async function tabRiwayat() {
+  let km; try { km = await ambilKM(); } catch (e) { return note('isi', esc(e.message), 'err'); }
+  if (!km.length) return;
+  $('isi').innerHTML = `<div class="card"><h2>Riwayat presensi per pertemuan</h2><div class="row"><div><label for="km">Kelas dan mapel</label><select id="km">${opsiKM(km)}</select></div></div><div id="m"></div><div class="wrap" id="rl"></div></div>`;
+  let rw = [];
+  const muat = async () => {
+    const x = km[$('km').value];
+    try {
+      rw = await api('riwayatPertemuan', {kelas: x.kelas, mapel: x.mapel});
+      $('rl').innerHTML = rw.length ? `<table><tr><th>Pertemuan</th><th>Tanggal</th><th>H</th><th>S</th><th>I</th><th>A</th><th>Aksi</th></tr>${rw.map((p, i) => `<tr><td>${p.pertemuan}</td><td>${esc(p.tanggal)}</td><td>${p.H}</td><td>${p.S}</td><td>${p.I}</td><td>${p.A}</td><td><button class="ghost sm" data-i="${i}">Koreksi</button></td></tr>`).join('')}</table>` : '<p class="mut">Belum ada pertemuan yang dipresensi untuk kelas dan mapel ini.</p>';
+    } catch (e) { note('m', esc(e.message), 'err'); }
+  };
+  $('km').onchange = muat;
+  $('rl').onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; const p = rw[+b.dataset.i], x = km[$('km').value]; ubahCtx = {kelas: x.kelas, mapel: x.mapel, pertemuan: p.pertemuan, tanggal: p.tanggal}; bukaTab('Presensi mapel'); };
+  muat();
+}
+
+async function tabJadwalGuru() {
+  $('isi').innerHTML = '<div class="card"><h2>Jadwal mengajar saya</h2><div id="m"></div><div class="wrap" id="jg"></div></div>';
+  try {
+    const j = await api('jadwalSaya'), H = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'], hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date().getDay()];
+    j.sort((a, b) => H.indexOf(a.hari) - H.indexOf(b.hari) || String(a.jam_mulai).localeCompare(String(b.jam_mulai)));
+    $('jg').innerHTML = j.length ? `<table><tr><th>Hari</th><th>Jam</th><th>Kelas</th><th>Mapel</th></tr>${j.map(x => `<tr${x.hari === hari ? ' style="font-weight:700"' : ''}><td>${esc(x.hari)}${x.hari === hari ? ' (hari ini)' : ''}</td><td>${esc(x.jam_mulai)}-${esc(x.jam_selesai)}</td><td>${esc(x.kelas)}</td><td>${esc(x.mapel)}</td></tr>`).join('')}</table>` : '<p class="mut">Belum ada jadwal mengajar. Admin mengisinya di menu Mapel dan Jadwal.</p>';
+  } catch (e) { note('m', esc(e.message), 'err'); }
 }
 const bentukSheet = d => {
   const head = ['No', 'Username', 'Nama', ...Array.from({length: d.jumlah || 16}, (_, i) => i + 1), 'S', 'I', 'A', 'JML'];
@@ -226,7 +334,7 @@ async function tabRekap() {
 
 // ====== ADMIN ======
 function dashAdmin() {
-  kerangka('Dashboard Admin', {'Tampilan': tabTampilan, 'Siswa': tabSiswa, 'Guru': tabGuru, 'Mapel dan Jadwal': tabJadwal, 'Rekap': tabRekap, 'Pengaturan presensi': tabPengaturan, 'Layar kode': tabKode}, '');
+  kerangka('Dashboard Admin', {'Beranda': tabBeranda, 'Presensi harian': tabHarian, 'Izin siswa': tabIzin, 'Siswa': tabSiswa, 'Guru': tabGuru, 'Mapel dan Jadwal': tabJadwal, 'Rekap': tabRekap, 'Pengaturan presensi': tabPengaturan, 'Layar kode': tabKode, 'Tampilan': tabTampilan}, '');
 }
 function tabTampilan() {
   $('isi').innerHTML = `<div class="card"><h2>Identitas aplikasi</h2>
@@ -254,7 +362,7 @@ async function simpanSatu(action, row) {
   try { const r = await api(action, {rows: [row]}); if (r.errors.length) { appAlert(r.errors.map(x => x.pesan).join('; '), 'Tidak bisa disimpan'); return false; } return true; }
   catch (e) { appAlert(e.message, 'Gagal'); return false; }
 }
-const aksiSel = i => `<td style="white-space:nowrap"><button class="ghost sm" data-a="u" data-i="${i}">Ubah</button> <button class="del sm" data-a="h" data-i="${i}">Hapus</button></td>`;
+const aksiSel = (i, tanpaHapus) => `<td style="white-space:nowrap"><button class="ghost sm" data-a="u" data-i="${i}">Ubah</button>${tanpaHapus ? '' : ` <button class="del sm" data-a="h" data-i="${i}">Hapus</button>`}</td>`;
 const terpilih = id => [...document.querySelectorAll(`#${id} .cb:checked`)].map(c => c.value);
 
 function tabGuru() {
@@ -265,7 +373,7 @@ function tabGuru() {
   const muat = async () => {
     try {
       data = await api('guruList');
-      $('gl').innerHTML = data.length ? `<table><tr><th>${kotakSemua}</th><th>Username</th><th>Nama</th><th>Aksi</th></tr>${data.map((x, i) => `<tr><td><input type="checkbox" class="cb" value="${esc(x.username)}"></td><td>${esc(x.username)}</td><td>${esc(x.nama)}</td>${aksiSel(i)}</tr>`).join('')}</table>` : '<p class="mut">Belum ada guru. Isi formulir atau unggah templat.</p>';
+      $('gl').innerHTML = data.length ? `<table><tr><th>${kotakSemua}</th><th>Username</th><th>Nama</th><th>Aksi</th></tr>${data.map((x, i) => `<tr><td><input type="checkbox" class="cb" value="${esc(x.username)}"></td><td>${esc(x.username)}</td><td>${esc(x.nama)}</td>${aksiSel(i, 1)}</tr>`).join('')}</table>` : '<p class="mut">Belum ada guru. Isi formulir atau unggah templat.</p>';
       pasangCentang('gl');
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
@@ -299,7 +407,7 @@ function tabJadwal() {
       $('ml').innerHTML = dm.length ? `<table><tr><th>${kotakSemua}</th><th>Kode</th><th>Nama mapel</th><th>Dipakai</th><th>Aksi</th></tr>${dm.map((x, i) => `<tr><td><input type="checkbox" class="cb" value="${esc(x.kode)}"></td><td>${esc(x.kode)}</td><td>${esc(x.nama_mapel)}</td><td>${pakai[String(x.kode).toUpperCase()] || 0} jadwal</td>${aksiSel(i)}</tr>`).join('')}</table>` : '<p class="mut">Belum ada mapel.</p>';
       pasangCentang('ml');
       const bad = dj.filter(x => x.kelas_ada === false).length;
-      $('jl').innerHTML = dj.length ? `${bad ? `<div class="msg err">${bad} baris jadwal (bertanda ⚠) memakai nama kelas yang tidak ada di data siswa, sehingga tidak tampil di presensi dan rekap. Hapus baris tersebut, lalu impor ulang dengan nama kelas yang sama persis dengan data siswa.</div><button class="ghost" id="cw" style="margin-bottom:8px">Centang yang bertanda ⚠</button>` : ''}<table><tr><th>${kotakSemua}</th><th>Hari</th><th>Jam</th><th>Kelas</th><th>Mapel</th><th>Guru</th><th>Aksi</th></tr>${dj.map((x, i) => `<tr><td><input type="checkbox" class="cb" value="${x.baris}" data-w="${x.kelas_ada === false ? 1 : 0}"></td><td>${esc(x.hari)}</td><td>${esc(x.jam_mulai)}-${esc(x.jam_selesai)}</td><td>${x.kelas_ada === false ? '⚠ ' : ''}${esc(x.kelas)}</td><td>${esc(nm[String(x.mapel).toUpperCase()] || x.mapel)}</td><td>${esc(x.guru_username)}</td>${aksiSel(i)}</tr>`).join('')}</table>` : '<p class="mut">Belum ada jadwal. Unduh templat, isi, lalu unggah.</p>';
+      $('jl').innerHTML = dj.length ? `${bad ? `<div class="msg err">${bad} baris jadwal (bertanda ⚠) memakai nama kelas yang tidak ada di data siswa, sehingga tidak tampil di presensi dan rekap. Hapus baris tersebut, lalu impor ulang dengan nama kelas yang sama persis dengan data siswa.</div><button class="ghost" id="cw" style="margin-bottom:8px">Centang yang bertanda ⚠</button>` : ''}<table><tr><th>${kotakSemua}</th><th>Hari</th><th>Jam</th><th>Kelas</th><th>Mapel</th><th>Guru</th><th>Aksi</th></tr>${dj.map((x, i) => `<tr><td><input type="checkbox" class="cb" value="${x.baris}" data-w="${x.kelas_ada === false ? 1 : 0}"></td><td>${esc(x.hari)}</td><td>${esc(x.jam_mulai)}-${esc(x.jam_selesai)}</td><td>${x.kelas_ada === false ? '⚠ ' : ''}${esc(x.kelas)}</td><td>${esc(nm[String(x.mapel).toUpperCase()] || x.mapel)}</td><td>${esc(x.guru_username)}</td>${aksiSel(i, 1)}</tr>`).join('')}</table>` : '<p class="mut">Belum ada jadwal. Unduh templat, isi, lalu unggah.</p>';
       pasangCentang('jl');
       if ($('cw')) $('cw').onclick = () => { document.querySelectorAll('#jl .cb').forEach(c => c.checked = c.dataset.w === '1'); const ca = document.querySelector('#jl .ca'); if (ca) ca.checked = false; };
     } catch (e) { note('m', esc(e.message), 'err'); }
@@ -357,14 +465,15 @@ function tabSiswa() {
   async function muat() {
     try {
       siswaData = await api('siswaList', {level: $('lv').value});
-      $('tb').innerHTML = siswaData.length ? `<table><tr><th>${kotakSemua}</th><th>Username</th><th>Nama</th><th>Kelas</th><th>HP ortu</th><th>Wajah</th><th>Aksi</th></tr>${siswaData.map((s, i) => `<tr><td><input type="checkbox" class="cb" value="${esc(s.username)}"></td><td>${esc(s.username)}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${esc(s.no_hp_ortu)}</td><td>${s.wajah ? 'Terdaftar' : '-'}</td>${aksiSel(i).replace('</td>', ` <button class="ghost sm" data-a="r" data-i="${i}">Reset wajah</button></td>`)}</tr>`).join('')}</table>` : '<p class="mut">Belum ada siswa di level ini. Isi formulir atau unggah templat.</p>';
+      $('tb').innerHTML = siswaData.length ? `<table><tr><th>${kotakSemua}</th><th>Username</th><th>Nama</th><th>Kelas</th><th>HP ortu</th><th>Wajah</th><th>Aksi</th></tr>${siswaData.map((s, i) => `<tr><td><input type="checkbox" class="cb" value="${esc(s.username)}"></td><td>${esc(s.username)}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${esc(s.no_hp_ortu)}</td><td>${s.wajah ? 'Terdaftar' : '-'}</td>${aksiSel(i, 1).replace('</td>', ` <button class="ghost sm" data-a="r" data-i="${i}">Reset wajah</button></td>`)}</tr>`).join('')}</table>` : '<p class="mut">Belum ada siswa di level ini. Isi formulir atau unggah templat.</p>';
       pasangCentang('tb');
     } catch (e) { note('m', esc(e.message), 'err'); }
   }
   muat();
 }
 
-async function bacaFile(f, kunci) {
+async function bacaFile(f, kunci) { sibukMulai(); try { return await bacaFile_(f, kunci); } finally { sibukSelesai(); } }
+async function bacaFile_(f, kunci) {
   if (!window.XLSX) throw new Error('Pustaka Excel gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.');
   const wb = XLSX.read(await f.arrayBuffer(), {type: 'array'});
   const fix = v => typeof v === 'number' ? (Number.isInteger(v) ? String(v) : XLSX.SSF.format('hh:mm', v)) : String(v ?? '');
@@ -486,7 +595,12 @@ function ambilLokasi(akurMaks) {
   });
 }
 
+let dwJalan = false, psJalan = false;
 async function daftarWajah() {
+  if (dwJalan) return; dwJalan = true; if ($('dw')) $('dw').disabled = true;
+  try { await daftarWajah_(); } finally { dwJalan = false; if ($('dw')) $('dw').disabled = false; }
+}
+async function daftarWajah_() {
   if (!(await dlg({judul: 'Daftarkan wajah', pesan: 'Pendaftaran dilakukan satu kali. Lepas masker dan kacamata gelap, cari tempat yang terang, hadap kamera, lalu kedipkan mata sesuai petunjuk. Yang disimpan hanya kode angka wajah, bukan foto.', ya: 'Mulai', batal: true}))) return;
   try {
     const w = await ambilWajah({kedip: 2, frames: 5}); if (!w) return;
@@ -496,6 +610,11 @@ async function daftarWajah() {
 }
 
 async function jalankanPresensi(jenis) {
+  if (psJalan) return; psJalan = true; ['pm', 'pp'].forEach(id => $(id) && ($(id).disabled = true));
+  try { await jalankanPresensi_(jenis); }
+  finally { psJalan = false; ['pm', 'pp'].forEach(id => { const b = $(id); if (b) b.disabled = b.dataset.selesai === '1'; }); }
+}
+async function jalankanPresensi_(jenis) {
   try {
     const m = await api('presensiMulai', {jenis});
     let kode = '', lok = {lat: null, lng: null, akurasi: null};
@@ -523,15 +642,16 @@ async function jalankanPresensi(jenis) {
 }
 
 async function kartuPresensi(ulang) {
-  let d = $('kp'); if (!d) { d = document.createElement('div'); d.id = 'kp'; d.className = 'card'; $('isi').prepend(d); }
+  const d = $('kp'); if (!d) return; // tab sudah berpindah
+  const ident = `<div style="padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line)"><h2 style="margin:0">Halo, ${esc(sess.user.nama)}</h2><div class="mut">Kelas ${esc(sess.user.kelas)}</div></div>`;
   try {
     const s = await api('presensiStatus'), h = {}; s.hari_ini.forEach(x => h[x.jenis] = x);
     const baris = j => h[j] ? `<b>${j === 'masuk' ? 'Masuk' : 'Pulang'}:</b> ${esc(h[j].jam)} · ${esc(h[j].status)}` : `<span class="mut">${j === 'masuk' ? 'Masuk' : 'Pulang'}: belum (jam ${esc(s.jam[j][0])}-${esc(s.jam[j][1])})</span>`;
-    d.innerHTML = `<h2>Presensi hari ini · ${esc(s.tanggal)}</h2><p>${baris('masuk')}<br>${baris('pulang')}</p>` + (!s.hari_aktif ? '<div class="msg">Hari ini bukan hari presensi.</div>' : !s.wajah ? '<div class="msg">Wajah Anda belum didaftarkan. Daftarkan sekali untuk bisa presensi.</div><button class="gold" id="dw">Daftarkan wajah</button>' : `<div class="row"><button class="gold" id="pm"${h.masuk ? ' disabled' : ''}>Presensi masuk</button><button class="gold" id="pp"${h.pulang ? ' disabled' : ''}>Presensi pulang</button></div>`) + '<div id="ps"></div>';
+    d.innerHTML = ident + `<h2>Presensi hari ini · ${esc(s.tanggal)}</h2><p>${baris('masuk')}<br>${baris('pulang')}</p>` + (!s.hari_aktif ? '<div class="msg">Hari ini bukan hari presensi.</div>' : !s.wajah ? '<div class="msg">Wajah Anda belum didaftarkan. Daftarkan sekali untuk bisa presensi.</div><button class="gold" id="dw">Daftarkan wajah</button>' : `<div class="row"><button class="gold" id="pm"${h.masuk ? ' disabled data-selesai="1"' : ''}>Presensi masuk</button><button class="gold" id="pp"${h.pulang ? ' disabled data-selesai="1"' : ''}>Presensi pulang</button></div>`) + '<div id="ps"></div>';
     if ($('dw')) $('dw').onclick = async () => { await daftarWajah(); kartuPresensi(true); };
     if ($('pm')) $('pm').onclick = () => jalankanPresensi('masuk');
     if ($('pp')) $('pp').onclick = () => jalankanPresensi('pulang');
-  } catch (e) { d.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  } catch (e) { d.innerHTML = ident + `<div class="msg err">${esc(e.message)}</div>`; }
 }
 
 // ====== ADMIN: pengaturan presensi & layar kode ======
@@ -560,10 +680,105 @@ function tabKode() {
   clearInterval(kodeTimer);
   const muat = async () => {
     if (!$('kd')) return clearInterval(kodeTimer);
-    try { const k = await api('kodeSekarang'); $('kd').textContent = k.kode; $('ks').textContent = `Berganti dalam ${k.sisa} detik`; }
+    try { const k = await api('kodeSekarang', {}, {diam: true}); $('kd').textContent = k.kode; $('ks').textContent = `Berganti dalam ${k.sisa} detik`; }
     catch (e) { $('kd').textContent = '------'; $('ks').textContent = e.message; clearInterval(kodeTimer); }
   };
   muat(); kodeTimer = setInterval(muat, 5000);
+}
+
+// ====== PENGAJUAN IZIN / SAKIT ======
+async function bacaDokumen(f) { sibukMulai(); try { return await bacaDokumen_(f); } finally { sibukSelesai(); } }
+async function bacaDokumen_(f) {
+  if (!f) return null;
+  const baca = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('Berkas tidak bisa dibaca.')); r.readAsDataURL(b); });
+  if (f.type === 'application/pdf') { if (f.size > 2.5e6) throw new Error('PDF maksimal 2,5 MB.'); return {nama: f.name, dataUrl: await baca(f)}; }
+  if (!/^image\//.test(f.type)) throw new Error('Dokumen harus berupa PDF atau gambar.');
+  const im = new Image(); im.src = await baca(f);
+  try { await im.decode(); } catch (e) { throw new Error('Gambar tidak bisa dibaca. Gunakan format JPG atau PNG.'); }
+  const s = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+  return {nama: f.name.replace(/\.[^.]+$/, '') + '.jpg', dataUrl: c.toDataURL('image/jpeg', 0.75)};
+}
+
+async function kartuIzin() {
+  const d = $('ki'); if (!d) return; // tab sudah berpindah
+  const hari = tgl(new Date());
+  d.innerHTML = `<h2>Pengajuan sakit / izin</h2><div class="row"><div><label for="zj">Jenis</label><select id="zj"><option>Sakit</option><option>Izin</option></select></div><div><label for="z1">Dari tanggal</label><input id="z1" type="date" value="${hari}"></div><div><label for="z2">Sampai tanggal</label><input id="z2" type="date" value="${hari}"></div></div>
+  <label for="za">Alasan</label><input id="za" maxlength="300" placeholder="mis. demam, surat dokter terlampir"><label for="zf">Dokumen pendukung (PDF atau gambar, opsional)</label><input id="zf" type="file" accept="application/pdf,image/*"><div id="zm"></div>
+  <button class="gold" id="zs" style="margin-top:12px">Kirim pengajuan</button><h2 style="margin-top:18px">Riwayat pengajuan</h2><div class="wrap" id="zl"></div>`;
+  const muat = async () => {
+    try {
+      const l = await api('izinSaya');
+      $('zl').innerHTML = l.length ? `<table><tr><th>Jenis</th><th>Tanggal</th><th>Alasan</th><th>Dokumen</th><th>Status</th></tr>${l.map(z => `<tr><td>${esc(z.jenis)}</td><td>${esc(z.tgl_mulai)}${z.tgl_selesai !== z.tgl_mulai ? ' s/d ' + esc(z.tgl_selesai) : ''}</td><td style="white-space:normal;min-width:160px">${esc(z.alasan)}</td><td>${z.ada_file ? 'Ada' : '-'}</td><td>${esc(z.status === 'MENUNGGU' ? 'Menunggu verifikasi' : z.status === 'DISETUJUI' ? 'Disetujui' : 'Ditolak')}${z.catatan_admin ? '<br><span class="mut">' + esc(z.catatan_admin) + '</span>' : ''}</td></tr>`).join('')}</table>` : '<p class="mut">Belum ada pengajuan.</p>';
+    } catch (e) { note('zm', esc(e.message), 'err'); }
+  };
+  $('zs').onclick = async () => {
+    $('zs').disabled = true; note('zm', 'Mengirim…');
+    try {
+      const file = await bacaDokumen($('zf').files[0]);
+      await api('izinAjukan', {jenis: $('zj').value, tgl_mulai: $('z1').value, tgl_selesai: $('z2').value, alasan: $('za').value, file});
+      note('zm', 'Pengajuan terkirim. Menunggu verifikasi admin.', 'ok'); $('za').value = ''; $('zf').value = ''; muat();
+    } catch (e) { note('zm', esc(e.message), 'err'); }
+    $('zs').disabled = false;
+  };
+  muat();
+}
+
+// ====== ADMIN: verifikasi pengajuan izin ======
+function tabIzin() {
+  $('isi').innerHTML = `<div class="card"><div class="row"><h2 style="flex:1">Pengajuan sakit / izin siswa</h2><div><label for="fs">Tampilkan</label><select id="fs"><option value="MENUNGGU">Menunggu verifikasi</option><option value="DISETUJUI">Disetujui</option><option value="DITOLAK">Ditolak</option><option value="">Semua</option></select></div></div><div id="m"></div><div class="wrap" id="zl"></div></div>`;
+  let data = [];
+  const muat = async () => {
+    try {
+      data = await api('izinList', {status: $('fs').value});
+      $('zl').innerHTML = data.length ? `<table><tr><th>Diajukan</th><th>Siswa</th><th>Kelas</th><th>Jenis</th><th>Tanggal</th><th>Alasan</th><th>Dokumen</th><th>Status</th><th>Aksi</th></tr>${data.map((z, i) => `<tr><td>${esc(z.diajukan.slice(0, 16))}</td><td>${esc(z.nama)}</td><td>${esc(z.kelas)}</td><td>${esc(z.jenis)}</td><td>${esc(z.tgl_mulai)}${z.tgl_selesai !== z.tgl_mulai ? ' s/d ' + esc(z.tgl_selesai) : ''}</td><td style="white-space:normal;min-width:180px">${esc(z.alasan)}</td><td>${String(z.file_url).startsWith('https://') ? `<a href="${esc(z.file_url)}" target="_blank" rel="noopener">Buka</a>` : '-'}</td><td>${esc(z.status)}${z.catatan_admin ? '<br><span class="mut">' + esc(z.catatan_admin) + '</span>' : ''}</td><td style="white-space:nowrap">${z.status === 'MENUNGGU' ? `<button class="gold sm" data-a="s" data-i="${i}">Setujui</button> <button class="del sm" data-a="t" data-i="${i}">Tolak</button>` : ''}</td></tr>`).join('')}</table>` : '<p class="mut">Tidak ada pengajuan.</p>';
+    } catch (e) { note('m', esc(e.message), 'err'); }
+  };
+  $('fs').onchange = muat;
+  $('zl').onclick = async e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return; const z = data[+b.dataset.i]; let catatan = '';
+    if (b.dataset.a === 's') {
+      if (!(await dlg({judul: 'Setujui pengajuan', pesan: `${z.jenis} ${z.nama} (${z.kelas}) tanggal ${z.tgl_mulai}${z.tgl_selesai !== z.tgl_mulai ? ' s/d ' + z.tgl_selesai : ''}. Status ${z.jenis === 'Sakit' ? 'S' : 'I'} dan alasannya akan menimpa presensi mapel siswa ini pada tanggal tersebut di dashboard guru.`, ya: 'Setujui', batal: true}))) return;
+    } else {
+      const v = await dlg({judul: 'Tolak pengajuan', pesan: `${z.jenis} ${z.nama} (${z.kelas}).`, fields: [{label: 'Alasan penolakan (opsional)'}], ya: 'Tolak', batal: true, bahaya: true}); if (!v) return; catatan = v[0];
+    }
+    try { const r = await api('izinProses', {id: z.id, aksi: b.dataset.a === 's' ? 'setuju' : 'tolak', catatan}); note('m', b.dataset.a === 's' ? `Disetujui. ${r.diperbarui} baris presensi mapel yang sudah tersimpan diperbarui; sisanya otomatis tampil saat guru membuka presensi.` : 'Pengajuan ditolak.', 'ok'); muat(); }
+    catch (er) { note('m', esc(er.message), 'err'); }
+  };
+  muat();
+}
+
+// ====== ADMIN: beranda & presensi harian ======
+async function tabBeranda() {
+  $('isi').innerHTML = '<div class="card"><p class="mut">Memuat ringkasan…</p></div>';
+  try {
+    const r = await api('ringkasanAdmin'), L = ['X', 'XI', 'XII'];
+    const tot = k => L.reduce((a, l) => a + r.level[l][k], 0), box = (n, j) => `<div class="card" style="flex:1;min-width:130px;margin:0;text-align:center"><div style="font-size:28px;font-weight:800">${n}</div><div class="mut">${j}</div></div>`;
+    $('isi').innerHTML = `<div class="card"><h2>Ringkasan · ${esc(r.tanggal)}</h2><div class="row">${box(tot('total'), 'Siswa')}${box(r.guru, 'Guru')}${box(r.mapel, 'Mapel')}${box(r.jadwal, 'Jadwal')}</div></div>
+    ${r.menunggu ? `<div class="msg">Ada <b>${r.menunggu}</b> pengajuan sakit/izin menunggu verifikasi. <button class="gold sm" id="go1">Buka Izin siswa</button></div>` : ''}
+    ${tot('verifikasi') ? `<div class="msg">Ada <b>${tot('verifikasi')}</b> presensi hari ini bertanda <i>Perlu verifikasi</i>. <button class="gold sm" id="go2">Buka Presensi harian</button></div>` : ''}
+    <div class="card"><h2>Presensi hari ini per level</h2><div class="wrap"><table><tr><th>Level</th><th>Siswa</th><th>Masuk</th><th>Terlambat</th><th>Belum masuk</th><th>Pulang</th><th>Perlu verifikasi</th><th>Gagal</th></tr>${L.map(l => { const c = r.level[l]; return `<tr><td><b>${l}</b></td><td>${c.total}</td><td>${c.masuk}</td><td>${c.terlambat}</td><td>${Math.max(c.total - c.masuk, 0)}</td><td>${c.pulang}</td><td>${c.verifikasi}</td><td>${c.gagal}</td></tr>`; }).join('')}</table></div></div>`;
+    if ($('go1')) $('go1').onclick = () => bukaTab('Izin siswa'); if ($('go2')) $('go2').onclick = () => bukaTab('Presensi harian');
+  } catch (e) { note('isi', esc(e.message), 'err'); }
+}
+
+function tabHarian() {
+  $('isi').innerHTML = `<div class="card"><h2>Presensi masuk dan pulang</h2><div class="row"><div><label for="ht">Tanggal</label><input id="ht" type="date" value="${tgl(new Date())}"></div><div><label for="hl">Level</label><select id="hl"><option value="">Semua level</option><option>X</option><option>XI</option><option>XII</option></select></div><div><label for="hs">Status</label><select id="hs"><option value="">Semua</option><option>Perlu verifikasi</option><option>Gagal</option><option>Hadir</option><option>Terlambat</option><option>Pulang</option></select></div><button class="gold" id="hm">Tampilkan</button></div><div id="m"></div><div class="wrap" id="hd"></div></div>`;
+  let data = [];
+  const muat = async () => {
+    try {
+      data = await api('logHarian', {tanggal: $('ht').value, level: $('hl').value, status: $('hs').value});
+      $('hd').innerHTML = data.length ? `<table><tr><th>Jam</th><th>Siswa</th><th>Kelas</th><th>Jenis</th><th>Status</th><th>Skor</th><th>Jarak</th><th>Catatan</th><th>Foto</th><th>Aksi</th></tr>${data.map((x, i) => `<tr><td>${esc(x.jam.slice(0, 5))}</td><td>${esc(x.nama)}</td><td>${esc(x.kelas)}</td><td>${esc(x.jenis)}</td><td>${esc(x.status)}</td><td>${esc(x.skor)}</td><td>${esc(x.jarak)}</td><td style="white-space:normal;min-width:160px">${esc(x.catatan)}</td><td>${String(x.foto_url).startsWith('https://') ? `<a href="${esc(x.foto_url)}" target="_blank" rel="noopener">Buka</a>` : '-'}</td><td style="white-space:nowrap">${x.status === 'Perlu verifikasi' ? `<button class="gold sm" data-a="s" data-i="${i}">Setujui</button> <button class="del sm" data-a="t" data-i="${i}">Tolak</button>` : ''}</td></tr>`).join('')}</table>` : '<p class="mut">Tidak ada data pada tanggal dan filter ini.</p>';
+    } catch (e) { note('m', esc(e.message), 'err'); }
+  };
+  $('hm').onclick = muat;
+  $('hd').onclick = async e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return; const x = data[+b.dataset.i], setuju = b.dataset.a === 's';
+    if (!(await dlg({judul: setuju ? 'Setujui presensi' : 'Tolak presensi', pesan: `${x.nama} (${x.kelas}), presensi ${x.jenis} pukul ${x.jam.slice(0, 5)}. ${x.catatan}` + (setuju ? '' : ' Ditolak berarti presensi dianggap gagal dan siswa boleh mengulang.'), ya: setuju ? 'Setujui' : 'Tolak', batal: true, bahaya: !setuju}))) return;
+    try { const s = await api('logVerifikasi', {level: x.level, tanggal: $('ht').value, baris: x.baris, ts: x.ts, username: x.username, aksi: setuju ? 'setuju' : 'tolak'}); note('m', `Status menjadi ${s}.`, 'ok'); muat(); }
+    catch (er) { note('m', esc(er.message), 'err'); }
+  };
+  muat();
 }
 
 // ====== MULAI ======
