@@ -4,32 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Presensi Sekolah</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 
 <style>
-/* ================= 1. VARIABEL TEMA ================= */
+/* ================= 1. VARIABEL TEMA (HIJAU) ================= */
 :root{
-  --bg:#f6f1e7; --ink:#2a1a10; --mut:#7b6650; --card:#fffdf9; --line:#ddd0b8;
-  --gold:#c9a227; --gold2:#e8cc68; --gold-ink:#2a1a10; --goldd:#8a6d12;
-  --bar:#2a1a10; --bar-ink:#f4e8c8; --bad:#a8281c; --ok:#1f6f46;
-  --shadow:0 1px 2px rgba(42,26,16,.07),0 8px 20px -12px rgba(42,26,16,.25)
+  --bg:#eef6f0; --ink:#12301f; --mut:#5c7766; --card:#fff; --line:#d3e6da;
+  --gold:#1f9d55; --gold2:#4cc27f; --gold-ink:#fff; --goldd:#17803f;
+  --bar:#0b5d2e; --bar-ink:#eafaf0; --bad:#b3261e; --ok:#17803f;
+  --h1:#0f7a44; --h2:#0b5d2e; --hl:#c9f0d8; --fab1:#2fbf71; --fab2:#14804a; --glow:11,93,46;
+  --shadow:0 1px 2px rgba(18,48,31,.06),0 10px 24px -14px rgba(18,48,31,.3)
 }
-body.t-admin{--bar:#1c110a;--bg:#f3eee4;--ink:#241509;--line:#d6c9ae;--gold:#c9a227;--gold2:#e8cc68}
-body.t-guru{--bar:#5b3a21;--bg:#f7efe2;--ink:#32200f;--line:#e0d0b4;--gold:#b9852f;--gold2:#dbae5c}
-body.t-siswa{--bar:#8b5e34;--bg:#fcf7ea;--ink:#3b2514;--line:#eadcbc;--gold:#e2b43d;--gold2:#f2d072}
+/* variasi per peran */
+body.t-admin{--h1:#0b5d2e;--h2:#06391c;--bar:#06391c;--gold:#15803d;--gold2:#3fb36d;--fab1:#22a35b;--fab2:#0d6a36}
+body.t-guru {--h1:#0f8a52;--h2:#0a6b3d;--bar:#0a6b3d;--gold:#16a05a;--gold2:#4fd08a;--fab1:#34c77b;--fab2:#118a4f}
+body.t-siswa{--h1:#22a559;--h2:#0e7a43;--bar:#0e7a43;--gold:#1fa75a;--gold2:#6fdc9f;--fab1:#3ad183;--fab2:#16934f;--bg:#eefaf2}
 
 @media(prefers-color-scheme:dark){
   :root,body,body.t-login,body.t-admin,body.t-guru,body.t-siswa{
-    --bg:#17100a; --ink:#f3e8d0; --mut:#b9a584; --card:#241911; --line:#3d2d1e;
-    --gold:#e0b83f; --gold2:#f0d27a; --goldd:#e0b83f; --gold-ink:#241509;
-    --bar:#0f0a06; --bar-ink:#f4e8c8; --bad:#ff9a8f; --ok:#79d9a5;
+    --bg:#0c1711; --ink:#e4f4ea; --mut:#9bb8a6; --card:#14231a; --line:#244032;
+    --gold:#3fcf85; --gold2:#7be3ac; --goldd:#5fdc9a; --gold-ink:#062312;
+    --bar:#07110b; --bar-ink:#eafaf0; --bad:#ff9a8f; --ok:#79d9a5;
+    --h1:#0f5c35; --h2:#08331d; --hl:#2c6b49; --fab1:#2fbf71; --fab2:#14804a;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 20px -12px rgba(0,0,0,.6)
   }
-  body.t-admin{--bar:#0b0704}
-  body.t-guru{--bar:#3a2414;--gold:#d19b45;--gold2:#e4b869}
-  body.t-siswa{--bar:#5a3a1c;--gold:#ecc04d;--gold2:#f5d885}
-  body.t-login{background:radial-gradient(900px 500px at 50% -10%,#3a2a14 0,transparent 65%),#17100a}
+  body.t-login{background:radial-gradient(900px 500px at 50% -10%,#14402a 0,transparent 65%),#0c1711}
 }
 
 /* ================= 2. DASAR ================= */
@@ -39,7 +39,7 @@ body{
   background:var(--bg); color:var(--ink); min-height:100vh;
   display:flex; flex-direction:column
 }
-body.t-login{background:radial-gradient(900px 500px at 50% -10%,#fff6dc 0,transparent 65%),linear-gradient(#f6f1e7,#ece1ca)}
+body.t-login{background:radial-gradient(900px 500px at 50% -10%,#dff5e7 0,transparent 65%),linear-gradient(#eef6f0,#d9eee0)}
 main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:16px}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:16px;border-top:1px solid var(--line)}
 .logo{object-fit:contain;display:block}
@@ -140,29 +140,18 @@ td.pre{white-space:pre-line;min-width:240px}
   th,td{padding:6px}
 }
 
-/* ================= 8. DASHBOARD SISWA (gaya aplikasi HP) ================= */
-body.t-siswa{
-  --bg:#eef2fb; --card:#fff; --ink:#14213d; --mut:#6a7592; --line:#dfe5f3;
-  --gold:#1f5fe0; --gold2:#4a88f2; --gold-ink:#fff; --goldd:#1f5fe0; --bar:#0a2a7a;
-  --shadow:0 1px 2px rgba(20,33,61,.06),0 10px 24px -14px rgba(20,33,61,.3)
-}
-@media(prefers-color-scheme:dark){
-  body.t-siswa{
-    --bg:#0d1424; --card:#16203a; --ink:#eaf0ff; --mut:#9fb0d6; --line:#26345a;
-    --gold:#3b7bf0; --gold2:#6a9ff7; --gold-ink:#fff; --goldd:#8db3ff
-  }
-}
+/* ================= 8. DASHBOARD SISWA (gaya aplikasi HP, HIJAU) ================= */
 .sw{max-width:560px;margin:0 auto;padding-bottom:120px}
 .sisi{padding:12px 14px}
 
 /* kepala */
-.sh{background:linear-gradient(165deg,#0b3aa8 0%,#0a2a7a 65%,#0c2f8f 100%);color:#fff;padding:18px 14px 72px;border-radius:0 0 24px 24px}
+.sh{background:linear-gradient(165deg,var(--h1) 0%,var(--h2) 100%);color:#fff;padding:18px 14px 72px;border-radius:0 0 24px 24px}
 .sh1{display:flex;align-items:center;gap:12px}
-.av{width:52px;height:52px;border-radius:50%;background:#fff;color:#0a2a7a;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;border:3px solid #cfe0ff;flex:0 0 auto}
+.av{width:52px;height:52px;border-radius:50%;background:#fff;color:var(--h2);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;border:3px solid var(--hl);flex:0 0 auto}
 .sht{flex:1;min-width:0;font-size:17px}
 .sht b{font-weight:800}
-.shs{font-size:13px;color:#ffd978;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bel{position:relative;width:46px;height:46px;border-radius:50%;background:#fff;color:#0a2a7a;padding:0;font-size:22px;flex:0 0 auto}
+.shs{font-size:13px;color:var(--hl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bel{position:relative;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--h2);padding:0;font-size:22px;flex:0 0 auto}
 .bel i{position:absolute;top:-2px;right:-2px;background:#e03131;color:#fff;font-style:normal;font-size:11px;min-width:18px;height:18px;border-radius:9px;line-height:18px;text-align:center;padding:0 4px}
 .kel{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:11px 12px;border-radius:12px;border:2px solid #f0c24b;background:#fff8dc;color:#2a1a10;text-align:left;font-weight:600}
 .kel span:first-child{flex:1}
@@ -196,19 +185,56 @@ body.t-siswa{
 .pg{flex:0 0 78%;background:var(--card);border-radius:14px;padding:12px;box-shadow:var(--shadow);border-top:3px solid var(--gold)}
 .pg p{margin:4px 0 0;font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
-/* bar kembali dan navigasi bawah */
+/* bar kembali dan navigasi bawah (siswa) */
 .sbk{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .sbk button{background:transparent;color:var(--ink);font-size:26px;line-height:1;padding:0 8px}
 .sbk b{font-size:17px}
 .sn{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
-.sn .in{pointer-events:auto;width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 30px -8px rgba(10,42,122,.4);display:grid;grid-template-columns:1fr 1fr 86px 1fr 1fr;align-items:end;padding:8px 6px}
+.sn .in{pointer-events:auto;width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 30px -8px rgba(var(--glow),.4);display:grid;grid-template-columns:1fr 1fr 86px 1fr 1fr;align-items:end;padding:8px 6px}
 .sn button.nv{background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;padding:6px 2px}
 .sn button.nv span:first-child{font-size:22px}
 .sn button.nv.on{color:var(--gold)}
 .sn .mid{text-align:center;font-size:11.5px;color:var(--mut)}
 .sn .mid.on{color:var(--gold)}
-.fab{width:66px;height:66px;border-radius:50%;margin:-36px auto 2px;background:linear-gradient(180deg,#3079f0,#1450c8);color:#fff;box-shadow:0 8px 20px rgba(20,80,200,.5);display:flex;align-items:center;justify-content:center;padding:0;border:4px solid var(--card)}
+.fab{width:66px;height:66px;border-radius:50%;margin:-36px auto 2px;background:linear-gradient(180deg,var(--fab1),var(--fab2));color:#fff;box-shadow:0 8px 20px rgba(var(--glow),.5);display:flex;align-items:center;justify-content:center;padding:0;border:4px solid var(--card)}
 footer{padding-bottom:110px}
+
+/* ================= 9. KERANGKA ADMIN & GURU (gaya aplikasi) ================= */
+.hd{background:linear-gradient(165deg,var(--h1),var(--h2));color:#fff;padding:14px 16px 58px;border-radius:0 0 24px 24px}
+.hd-in{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto}
+.hd .logo{background:#fff;border-radius:10px;padding:3px}
+.hd .sht{flex:1;min-width:0;font-size:16px}
+.hb{width:42px;height:42px;padding:0;border-radius:50%;font-size:19px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}
+
+.shell{position:relative;z-index:1;margin-top:-42px}
+.shell main{padding:0 12px 110px;max-width:980px}
+.sub{background:var(--card);border-radius:16px;padding:8px;box-shadow:var(--shadow);margin-bottom:12px}
+.sub button.on,.tabs button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#fff;border-color:var(--gold)}
+
+/* HP & tablet: menu utama melayang di bawah */
+.tabs{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));
+  width:calc(100% - 24px);max-width:560px;z-index:60;margin:0;gap:2px;display:flex;flex-wrap:nowrap;overflow-x:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:26px;padding:6px;
+  box-shadow:0 10px 30px -8px rgba(var(--glow),.45)}
+.tabs button{flex:1 0 auto;min-width:58px;background:transparent;color:var(--mut);border:0;opacity:1;border-radius:18px;
+  padding:6px;font-size:11.5px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button .ic{margin:0;font-size:22px}
+
+.qm button{cursor:pointer}
+footer{padding-bottom:110px}
+
+/* PC / laptop: menu jadi sidebar kiri */
+@media(min-width:900px){
+  .shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;max-width:1280px;margin:-42px auto 0;padding:0 20px 24px;align-items:start}
+  .tabs{position:sticky;top:16px;left:auto;transform:none;bottom:auto;width:auto;max-width:none;flex-direction:column;
+    overflow:visible;border-radius:18px;padding:8px;gap:4px}
+  .tabs button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:14px;padding:11px 14px;border-radius:12px;min-width:0}
+  .tabs button .ic{font-size:20px}
+  .shell main{max-width:none;margin:0;padding:0}
+  .qm{grid-template-columns:repeat(8,1fr)}
+  footer{padding-bottom:16px}
+}
+
 </style>
 </head>
 
@@ -549,6 +575,8 @@ function halamanLogin() {
       </div>
     </div></main>`;
 
+  fetch(API_URL, {method: 'POST', body: '{"action":"publicInfo"}'}).catch(() => {});
+
   const go = async () => {
     $('go').disabled = true;
     note('m', 'Memeriksa…');
@@ -601,7 +629,7 @@ async function tabSiswaJadwal() {
       <div id="m"></div><div id="jd"></div>
     </div>`;
   try {
-    const [d] = await Promise.all([api('jadwalSiswa'), muatJam()]);
+    const [d] = await Promise.all([api('jadwalSiswa'), JAM.length ? 0 : muatJam()]);
     if (d.libur) note('m', 'Hari ini libur: ' + esc(d.libur));
     jadwalUI(d.jadwal, 'siswa', $('jd'), 'grid');
   } catch (e) { note('m', esc(e.message), 'err'); }
@@ -802,6 +830,7 @@ async function tabNotif() {
 
 async function tabBerandaGuru() {
   $('isi').innerHTML = '<div class="card" id="bg"><p class="mut">Memuat…</p></div>';
+
   try {
     const [b] = await Promise.all([api('berandaGuru'), muatJam()]);
     const p   = b.pref;
@@ -858,6 +887,8 @@ async function tabBerandaGuru() {
         <button class="ghost" id="ps">Simpan</button>
       </div>
       <div id="m"></div>`;
+
+pasangMenuCepat(MC_GURU, $('bg'), 'beforebegin');
 
     $('ps').onclick = async () => {
       try {
@@ -1912,6 +1943,7 @@ const STATUS_MASUK = ['Hadir', 'Terlambat', 'Sakit', 'Izin', 'Alfa'];
 
 async function tabBeranda() {
   $('isi').innerHTML = '<div class="card"><p class="mut">Memuat ringkasan…</p></div>';
+  
   try {
     const r = await api('ringkasanAdmin');
     const L = ['X', 'XI', 'XII'];
@@ -1942,6 +1974,7 @@ async function tabBeranda() {
         </table></div>
       </div>`;
 
+    pasangMenuCepat(MC_ADMIN, $('isi'), 'afterbegin');   // <-- BARIS BARU
     if ($('go1')) $('go1').onclick = () => bukaTab('Izin siswa');
     if ($('go2')) $('go2').onclick = () => bukaTab('Presensi harian');
     if ($('go3')) $('go3').onclick = () => bukaTab('Antrean WA');
@@ -4126,20 +4159,25 @@ let NAV = {};
 function kerangka(judul, tabs) {
   document.body.className = 't-' + sess.user.peran;
   NAV = tabs;
+  const ini = (sess.user.nama || '?').trim().charAt(0).toUpperCase();
 
   $('app').innerHTML = `
-    <div class="bar">
-      ${logoImg(36)}
-      <b>${esc(info.nama_app)} · ${judul}</b>
-      <span class="nm" style="color:var(--bar-ink);opacity:.85">${esc(sess.user.nama)}</span>
-      <button id="pw">Password</button>
-      <button id="out">Keluar</button>
-    </div>
-    <main>
-      <div class="tabs" id="tabs"></div>
-      <div class="sub" id="sub"></div>
-      <div id="isi"></div>
-    </main>`;
+    <header class="hd"><div class="hd-in">
+      ${info.logo ? logoImg(42) : `<div class="av">${esc(ini)}</div>`}
+      <div class="sht">Halo, <b>${esc(sess.user.nama)}</b>
+        <div class="shs">${esc(judul)} · ${esc(info.nama_app)}</div></div>
+      <button class="hb" id="pw"  title="Ganti password" aria-label="Ganti password">🔑</button>
+      <button class="hb" id="out" title="Keluar" aria-label="Keluar">🚪</button>
+    </div></header>
+    <div class="shell">
+      <nav class="tabs" id="tabs" aria-label="Menu utama"></nav>
+      <main>
+        <div class="sub" id="sub"></div>
+        <div id="isi"></div>
+      </main>
+    </div>`;
+
+  /* ...baris selanjutnya tidak berubah ($('out').onclick = keluar; dst.) */
 
   $('out').onclick = keluar;
   $('pw').onclick  = gantiPw;   // PERUBAHAN (panduan): memakai gantiPw()
@@ -4183,6 +4221,23 @@ const bukaTab = nama => {
   }
 };
 
+const MC_ADMIN = [
+  ['Presensi harian', '✅', 'Presensi'], ['Belum masuk', '🚫', 'Belum masuk'],
+  ['Izin siswa', '📝', 'Izin'], ['Antrean WA', '💬', 'WhatsApp'],
+  ['Data Siswa', '🎓', 'Siswa'], ['Mapel dan jadwal', '🗓️', 'Jadwal'],
+  ['Layar kode', '🔢', 'Kode layar'], ['Pengaturan', '⚙️', 'Pengaturan']
+];
+const MC_GURU = [
+  ['Presensi mapel', '✅', 'Presensi'], ['Riwayat dan koreksi', '🕘', 'Riwayat'],
+  ['Jadwal saya', '🗓️', 'Jadwal'], ['Rekap di layar', '📊', 'Rekap'],
+  ['Siswa bermasalah', '⚠️', 'Bermasalah'], ['Agenda KBM', '📒', 'Agenda'],
+  ['Jurnal wali kelas', '📖', 'Jurnal'], ['Pesan WA', '💬', 'WhatsApp']
+];
+function pasangMenuCepat(items, el, posisi) {
+  el.insertAdjacentHTML(posisi, `<div class="qm">${items.map(([n, i, t]) =>
+    `<button data-q="${esc(n)}"><span class="ic">${i}</span>${esc(t)}</button>`).join('')}</div>`);
+  document.querySelectorAll('#isi [data-q]').forEach(b => b.onclick = () => bukaTab(b.dataset.q));
+}
 
 /* ---------------------------------------------------------------------
    DASHBOARD ADMIN & GURU (menu diperjelas, versi patch)
