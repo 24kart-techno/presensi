@@ -367,7 +367,7 @@ const _c = {};
 const CACHE_TTL = {
   guruKelas: 600, jadwalSaya: 600, jadwalSiswa: 600, jamList: 900, kalender: 600,
   mapelList: 300, guruList: 300, kelasList: 120, prefGet: 600, publicInfo: 3600,
-  waliKelas: 600, profilSaya: 300
+  waliKelas: 600, profilSaya: 300, siswaList: 120, jadwalList: 120, akunList: 60
 };
 const MUTASI = /^(?!presensi|jurnal|pref)(?=.*(Simpan|Hapus|Import|Ubah|Proses|Batal|Aktif|Reset|Koreksi|Rename|Branding|Logo|Ganti|Daftar|Buat|Alfa|Tahun))/;
 
@@ -473,6 +473,71 @@ function pasangCentang(id) {
 }
 const kotakSemua = '<input type="checkbox" class="ca" title="Pilih semua" aria-label="Pilih semua">';
 const terpilih = id => [...document.querySelectorAll(`#${id} .cb:checked`)].map(c => c.value);
+
+// ====== URUTAN ALAMI & DAFTAR DENGAN PENCARIAN ======
+const norm = s => String(s ?? '').toLowerCase();
+
+const cmpAlami = (a, b) => {
+  const x = String(a).toLowerCase().match(/\d+|\D+/g) || [], y = String(b).toLowerCase().match(/\d+|\D+/g) || [];
+  const n = Math.min(x.length, y.length);
+  for (let i = 0; i < n; i++) {
+    if (x[i] === y[i]) continue;
+    if (/^\d/.test(x[i]) && /^\d/.test(y[i])) return x[i] - y[i];
+    return x[i] < y[i] ? -1 : 1;
+  }
+  return x.length - y.length;
+};
+
+/*
+  Daftar dengan kolom cari + tombol "Tampilkan semua".
+  id     : id elemen tempat daftar
+  data   : array asli (indeks asli dipertahankan untuk tombol Ubah/Hapus)
+  teks   : x => teks yang dicari
+  gambar : hasil => HTML tabel, hasil = [{x, i}]
+  o      : {ph, kosong, awal (tampil semua saat pertama), paksa (tampil semua), batas, sesudah}
+*/
+function daftarCari(id, data, teks, gambar, o = {}) {
+  const root = $(id); if (!root) return;
+  const st = root._cr = root._cr || {q: '', semua: !!o.awal};
+  if (o.paksa) st.semua = true;
+  const kunci = data.map(x => norm(teks(x))), batas = o.batas || 300;
+
+  root.innerHTML = `
+    <div class="row" style="margin-bottom:8px">
+      <div><input type="search" class="qc" placeholder="${esc(o.ph || 'Ketik untuk mencari…')}" aria-label="Cari" value="${esc(st.q)}"></div>
+      <button class="ghost sm qa" type="button"></button>
+    </div>
+    <div class="mut qi" style="margin-bottom:6px"></div>
+    <div class="wrap qt"></div>`;
+  const inp = root.querySelector('.qc'), btn = root.querySelector('.qa'),
+        inf = root.querySelector('.qi'), tb = root.querySelector('.qt');
+
+  const tampil = () => {
+    const kata = norm(st.q).split(/\s+/).filter(Boolean);
+    btn.textContent = st.semua ? 'Sembunyikan daftar' : `Tampilkan semua (${data.length})`;
+    if (!data.length) { inf.textContent = ''; tb.innerHTML = o.kosong || '<p class="mut">Belum ada data.</p>'; return; }
+    if (!kata.length && !st.semua) {
+      inf.textContent = '';
+      tb.innerHTML = `<p class="mut">${data.length} data tersedia. Ketik kata kunci di kolom pencarian, atau klik “Tampilkan semua”.</p>`;
+      return;
+    }
+    let hasil = [];
+    data.forEach((x, i) => { if (kata.every(k => kunci[i].includes(k))) hasil.push({x, i}); });
+    const total = hasil.length;
+    if (!st.semua && total > batas) hasil = hasil.slice(0, batas);
+    inf.textContent = total > hasil.length
+      ? `Menampilkan ${hasil.length} dari ${total} hasil. Persempit kata kunci atau klik “Tampilkan semua”.`
+      : `${total} dari ${data.length} data.`;
+    tb.innerHTML = total ? gambar(hasil) : '<p class="mut">Tidak ada data yang cocok.</p>';
+    pasangCentang(id);
+    if (o.sesudah) o.sesudah(tb);
+  };
+
+  let t = null;
+  inp.oninput = () => { clearTimeout(t); t = setTimeout(() => { st.q = inp.value; tampil(); }, 200); };
+  btn.onclick = () => { st.semua = !st.semua; st.q = ''; inp.value = ''; tampil(); };
+  tampil();
+}
 
 
 // ====== PESAN STATUS ======
@@ -667,39 +732,26 @@ function tabSiswaLaporan() {
   });
   $('cari').onclick = muat;
 
-  async function muat() {
-    note('m', 'Memuat…');
+    async function muat() {
     try {
-      const p = {dari: $('d1').value, sampai: $('d2').value};
-      const [d, mp] = await Promise.all([api('laporanSaya', p), api('laporanMapelSaya', p)]);
-      note('m', '');
-
-      $('hasil').innerHTML = d.length
-        ? `<table>
-            <tr><th>Tanggal</th><th>Jam</th><th>Jenis</th><th>Status</th><th>Skor wajah</th><th>Jarak (m)</th></tr>
-            ${d.map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(x.jam)}</td><td>${esc(x.jenis)}</td><td>${esc(x.status)}</td><td>${esc(x.skor)}</td><td>${esc(x.jarak)}</td></tr>`).join('')}
-          </table>`
-        : '<p class="mut">Belum ada data presensi masuk/pulang pada rentang ini.</p>';
-
-      const sum = {};
-      mp.forEach(x => {
-        const s = sum[x.mapel] = sum[x.mapel] || {H: 0, S: 0, I: 0, A: 0};
-        if (s[x.status] !== undefined) s[x.status]++;
-      });
-
-      $('hasilm').innerHTML = mp.length
-        ? `<table>
-            <tr><th>Mapel</th><th>H</th><th>S</th><th>I</th><th>A</th></tr>
-            ${Object.keys(sum).sort().map(k => `<tr><td>${esc(k)}</td><td>${sum[k].H}</td><td>${sum[k].S}</td><td>${sum[k].I}</td><td>${sum[k].A}</td></tr>`).join('')}
-          </table>
-          <details style="margin-top:8px">
-            <summary>Rincian per tanggal</summary>
-            <table>
-              <tr><th>Tanggal</th><th>Mapel</th><th>Pertemuan</th><th>Status</th><th>Alasan</th></tr>
-              ${mp.map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(x.mapel)}</td><td>${esc(x.pertemuan)}</td><td>${esc(x.status)}</td><td style="white-space:normal">${esc(x.alasan)}</td></tr>`).join('')}
-            </table>
-          </details>`
-        : '<p class="mut">Belum ada presensi mata pelajaran pada rentang ini.</p>';
+      siswaData = await api('siswaList', {level: $('lv').value});
+      daftarCari('tb', siswaData,
+        s => `${s.username} ${s.nama} ${s.kelas} ${s.no_hp_ortu}`,
+        h => `<table>
+          <tr><th>${kotakSemua}</th><th>Username</th><th>Nama</th><th>Kelas</th><th>HP ortu</th><th>Wajah</th><th>Akun</th><th>Aksi</th></tr>
+          ${h.map(({x: s, i}) => `
+            <tr>
+              <td><input type="checkbox" class="cb" value="${esc(s.username)}"></td>
+              <td>${esc(s.username)}</td>
+              <td>${esc(s.nama)}</td>
+              <td>${esc(s.kelas)}</td>
+              <td>${esc(s.no_hp_ortu)}</td>
+              <td>${s.wajah ? 'Terdaftar' : '-'}</td>
+              <td>${s.aktif === false || String(s.aktif).toUpperCase() === 'FALSE' ? '<span class="bad">Nonaktif</span>' : 'Aktif'}</td>
+              ${aksiSel(i, ` <button class="ghost sm" data-a="r" data-i="${i}">Reset wajah</button>`)}
+            </tr>`).join('')}
+        </table>`,
+        {ph: 'Cari username, nama, kelas, atau no HP…', kosong: '<p class="mut">Belum ada siswa di level ini. Isi formulir atau unggah templat.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   }
 
@@ -1089,19 +1141,21 @@ async function tabRiwayat() {
     const x = km[$('km').value];
     try {
       rw = await api('riwayatPertemuan', {kelas: x.kelas, mapel: x.mapel});
-      $('rl').innerHTML = rw.length
-        ? `<table>
-             <tr><th>Pertemuan</th><th>Tanggal</th><th>Materi</th><th>H</th><th>S</th><th>I</th><th>A</th><th>Aksi</th></tr>
-             ${rw.map((p, i) => `
-               <tr>
-                 <td>${p.pertemuan}</td>
-                 <td>${esc(p.tanggal)}</td>
-                 <td style="white-space:normal;min-width:180px">${esc(p.materi) || '<span class="mut">-</span>'}</td>
-                 <td>${p.H}</td><td>${p.S}</td><td>${p.I}</td><td>${p.A}</td>
-                 <td><button class="ghost sm" data-i="${i}">Koreksi</button></td>
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Belum ada pertemuan yang dipresensi untuk kelas dan mapel ini.</p>';
+            daftarCari('rl', rw,
+        p => `${p.pertemuan} ${p.tanggal} ${p.materi}`,
+        h => `<table>
+          <tr><th>Pertemuan</th><th>Tanggal</th><th>Materi</th><th>H</th><th>S</th><th>I</th><th>A</th><th>Aksi</th></tr>
+          ${h.map(({x: p, i}) => `
+            <tr>
+              <td>${p.pertemuan}</td>
+              <td>${esc(p.tanggal)}</td>
+              <td style="white-space:normal;min-width:180px">${esc(p.materi) || '<span class="mut">-</span>'}</td>
+              <td>${p.H}</td><td>${p.S}</td><td>${p.I}</td><td>${p.A}</td>
+              <td><button class="ghost sm" data-i="${i}">Koreksi</button></td>
+            </tr>`).join('')}
+        </table>`,
+        {awal: true, ph: 'Cari pertemuan, tanggal, atau materi…',
+         kosong: '<p class="mut">Belum ada pertemuan yang dipresensi untuk kelas dan mapel ini.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
@@ -1154,21 +1208,22 @@ async function tabRekapLayar() {
 
   let d = null;
 
-  const gambar = () => {
+    const gambar = () => {
     const r = d.siswa.filter(s => !$('rf').checked || s.rendah || s.sering_alfa);
     $('rt').innerHTML =
-      `<p class="mut">${esc(d.nama_mapel)} · ${esc(d.kelas)} · ${d.terlaksana} pertemuan terlaksana · batas hadir ${d.batas}%</p>` +
-      (r.length
-        ? `<table>
-             <tr><th>Nama</th><th>H</th><th>S</th><th>I</th><th>A</th><th>% Hadir</th><th>Penanda</th></tr>
-             ${r.map(s => `
-               <tr${s.rendah || s.sering_alfa ? ' class="bad"' : ''}>
-                 <td>${esc(s.nama)}</td><td>${s.H}</td><td>${s.S}</td><td>${s.I}</td><td>${s.A}</td>
-                 <td>${s.persen === null ? '-' : s.persen + '%'}</td>
-                 <td>${[s.rendah ? 'Kehadiran rendah' : '', s.sering_alfa ? 'Sering alfa' : ''].filter(Boolean).join(', ')}</td>
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Tidak ada siswa yang cocok.</p>');
+      `<p class="mut">${esc(d.nama_mapel)} · ${esc(d.kelas)} · ${d.terlaksana} pertemuan terlaksana · batas hadir ${d.batas}%</p><div id="rt2"></div>`;
+    daftarCari('rt2', r,
+      s => s.nama,
+      h => `<table>
+        <tr><th>Nama</th><th>H</th><th>S</th><th>I</th><th>A</th><th>% Hadir</th><th>Penanda</th></tr>
+        ${h.map(({x: s}) => `
+          <tr${s.rendah || s.sering_alfa ? ' class="bad"' : ''}>
+            <td>${esc(s.nama)}</td><td>${s.H}</td><td>${s.S}</td><td>${s.I}</td><td>${s.A}</td>
+            <td>${s.persen === null ? '-' : s.persen + '%'}</td>
+            <td>${[s.rendah ? 'Kehadiran rendah' : '', s.sering_alfa ? 'Sering alfa' : ''].filter(Boolean).join(', ')}</td>
+          </tr>`).join('')}
+      </table>`,
+      {awal: true, ph: 'Cari nama siswa…', kosong: '<p class="mut">Tidak ada siswa yang cocok.</p>'});
   };
 
   $('rm').onclick = async () => {
@@ -1208,18 +1263,19 @@ async function tabBermasalah() {
     try {
       const d = await api('siswaBermasalah', p);
       note('m', '');
-      $('bs').innerHTML = d.length
-        ? `<table>
-             <tr><th>Nama</th><th>Kelas</th><th>Mapel</th><th>S</th><th>I</th><th>A</th><th>% Hadir</th><th>Alasan</th></tr>
-             ${d.map(s => `
-               <tr>
-                 <td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${esc(s.nama_mapel)}</td>
-                 <td>${s.S}</td><td>${s.I}</td><td${s.A ? ' class="bad"' : ''}>${s.A}</td>
-                 <td>${s.persen === null ? '-' : s.persen + '%'}</td>
-                 <td style="white-space:normal">${esc(s.alasan.join(', '))}</td>
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Tidak ada siswa bermasalah.</p>';
+            daftarCari('bs', d,
+        s => `${s.nama} ${s.kelas} ${s.nama_mapel}`,
+        h => `<table>
+          <tr><th>Nama</th><th>Kelas</th><th>Mapel</th><th>S</th><th>I</th><th>A</th><th>% Hadir</th><th>Alasan</th></tr>
+          ${h.map(({x: s}) => `
+            <tr>
+              <td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${esc(s.nama_mapel)}</td>
+              <td>${s.S}</td><td>${s.I}</td><td${s.A ? ' class="bad"' : ''}>${s.A}</td>
+              <td>${s.persen === null ? '-' : s.persen + '%'}</td>
+              <td style="white-space:normal">${esc(s.alasan.join(', '))}</td>
+            </tr>`).join('')}
+        </table>`,
+        {awal: true, ph: 'Cari nama, kelas, atau mapel…', kosong: '<p class="mut">Tidak ada siswa bermasalah.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
   $('cr').onclick = muat;
@@ -1285,12 +1341,16 @@ async function tabWali() {
       const r = d.ringkasan;
       note('m', d.libur ? 'Hari libur: ' + esc(d.libur) : '');
 
-      $('wh').innerHTML = `
+            $('wh').innerHTML = `
         <div class="msg">${r.total} siswa · Hadir ${r.hadir} (terlambat ${r.terlambat}) · Sakit/izin ${r.izin} · Alfa ${r.alfa} · Belum masuk ${r.belum} · Perlu verifikasi ${r.verifikasi}</div>
         <div class="row" style="margin-bottom:8px"><button class="ghost" id="bw">Kirim WA ke yang belum masuk</button></div>
-        <div class="wrap"><table>
+        <div id="wtb"></div>
+        <div id="wr"></div>`;
+      daftarCari('wtb', d.siswa,
+        s => `${s.nama} ${s.status_masuk}`,
+        h => `<table>
           <tr><th>Nama</th><th>Masuk</th><th>Status</th><th>Pulang</th><th>Catatan</th></tr>
-          ${d.siswa.map(s => `
+          ${h.map(({x: s}) => `
             <tr${!s.masuk && !s.izin ? ' class="bad"' : ''}>
               <td>${esc(s.nama)}</td>
               <td>${esc(s.masuk.slice(0, 5)) || '-'}</td>
@@ -1298,8 +1358,8 @@ async function tabWali() {
               <td>${esc(s.pulang.slice(0, 5)) || '-'}</td>
               <td style="white-space:normal">${esc(s.catatan)}</td>
             </tr>`).join('')}
-        </table></div>
-        <div id="wr"></div>`;
+        </table>`,
+        {awal: true, ph: 'Cari nama siswa…'});
 
       $('bw').onclick = async () => {
         try {
@@ -1332,6 +1392,7 @@ async function tabWaGuru() {
     ...km.map(x => ({t: `${x.kelas} · ${x.nama_mapel}`, kelas: x.kelas, mapel: x.mapel})),
     ...wl.filter(w => !km.some(k => k.kelas === w.kelas)).map(w => ({t: `${w.kelas} (wali)`, kelas: w.kelas}))
   ];
+    sumber.sort((a, b) => cmpAlami(a.kelas, b.kelas) || cmpAlami(a.t, b.t));
   if (!sumber.length) {
     return $('isi').innerHTML = '<div class="card"><p class="mut">Belum ada kelas yang Anda ajar atau walikan.</p></div>';
   }
@@ -1389,12 +1450,13 @@ async function tabWaGuru() {
         ? (await api('roster', {kelas: x.kelas, mapel: x.mapel, pertemuan: 1, tanggal: tgl(new Date())})).siswa
         : (await api('waliHarian', {kelas: x.kelas, tanggal: tgl(new Date())})).siswa;
       note('m', '');
-      $('sl').innerHTML = `
-        <table>
+            daftarCari('sl', s,
+        y => y.nama,
+        h => `<table>
           <tr><th>${kotakSemua}</th><th>Nama</th></tr>
-          ${s.map(y => `<tr><td><input type="checkbox" class="cb" value="${esc(y.username)}"></td><td>${esc(y.nama)}</td></tr>`).join('')}
-        </table>`;
-      pasangCentang('sl');
+          ${h.map(({x: y}) => `<tr><td><input type="checkbox" class="cb" value="${esc(y.username)}"></td><td>${esc(y.nama)}</td></tr>`).join('')}
+        </table>`,
+        {awal: true, ph: 'Cari nama siswa…'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
@@ -2026,29 +2088,32 @@ function tabHarian() {
   isiStatus();
   $('kj').onchange = isiStatus;
 
-  const muat = async () => {
+    const muat = async () => {
     try {
       data = await api('logHarian', {tanggal: $('ht').value, level: $('hl').value, status: $('hs').value});
-      $('hd').innerHTML = data.length
-        ? `<table>
-             <tr><th>Jam</th><th>Siswa</th><th>Kelas</th><th>Jenis</th><th>Status</th><th>Skor</th><th>Jarak</th><th>Catatan</th><th>Foto</th><th>Aksi</th></tr>
-             ${data.map((x, i) => `
-               <tr>
-                 <td>${esc(x.jam.slice(0, 5))}</td>
-                 <td>${esc(x.nama)}</td>
-                 <td>${esc(x.kelas)}</td>
-                 <td>${esc(x.jenis)}</td>
-                 <td>${esc(x.status)}</td>
-                 <td>${esc(x.skor)}</td>
-                 <td>${esc(x.jarak)}</td>
-                 <td style="white-space:normal;min-width:160px">${esc(x.catatan)}</td>
-                 <td>${String(x.foto_url).startsWith('https://') ? `<a href="${esc(x.foto_url)}" target="_blank" rel="noopener">Buka</a>` : '-'}</td>
-                 <td style="white-space:nowrap">${x.status === 'Perlu verifikasi'
-                   ? `<button class="gold sm" data-a="s" data-i="${i}">Setujui</button> <button class="del sm" data-a="t" data-i="${i}">Tolak</button>`
-                   : ''}</td>
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Tidak ada data pada tanggal dan filter ini.</p>';
+      data.sort((a, b) => cmpAlami(a.kelas, b.kelas) || cmpAlami(a.nama, b.nama) || String(a.jam).localeCompare(String(b.jam)));
+      daftarCari('hd', data,
+        x => `${x.nama} ${x.kelas} ${x.username} ${x.status} ${x.jenis}`,
+        h => `<table>
+          <tr><th>Jam</th><th>Siswa</th><th>Kelas</th><th>Jenis</th><th>Status</th><th>Skor</th><th>Jarak</th><th>Catatan</th><th>Foto</th><th>Aksi</th></tr>
+          ${h.map(({x, i}) => `
+            <tr>
+              <td>${esc(x.jam.slice(0, 5))}</td>
+              <td>${esc(x.nama)}</td>
+              <td>${esc(x.kelas)}</td>
+              <td>${esc(x.jenis)}</td>
+              <td>${esc(x.status)}</td>
+              <td>${esc(x.skor)}</td>
+              <td>${esc(x.jarak)}</td>
+              <td style="white-space:normal;min-width:160px">${esc(x.catatan)}</td>
+              <td>${String(x.foto_url).startsWith('https://') ? `<a href="${esc(x.foto_url)}" target="_blank" rel="noopener">Buka</a>` : '-'}</td>
+              <td style="white-space:nowrap">${x.status === 'Perlu verifikasi'
+                ? `<button class="gold sm" data-a="s" data-i="${i}">Setujui</button> <button class="del sm" data-a="t" data-i="${i}">Tolak</button>`
+                : ''}</td>
+            </tr>`).join('')}
+        </table>`,
+        {ph: 'Cari nama, kelas, atau status…', paksa: !!$('hs').value,
+         kosong: '<p class="mut">Tidak ada data pada tanggal dan filter ini.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
@@ -2119,23 +2184,22 @@ function tabBelum() {
 
   let d = null;
 
-  const muat = async () => {
+    const muat = async () => {
     try {
       d = await api('belumMasuk', {tanggal: $('bt').value, level: $('bl').value});
       note('m', d.libur ? 'Hari libur: ' + esc(d.libur) : d.hari_aktif ? '' : 'Tanggal ini bukan hari presensi.');
-      $('bb').innerHTML = d.siswa.length
-        ? `<p class="mut">${d.siswa.length} siswa.</p>
-           <table>
-             <tr><th>${kotakSemua}</th><th>Nama</th><th>Kelas</th><th>HP ortu</th><th>Keterangan</th></tr>
-             ${d.siswa.map(s => `
-               <tr>
-                 <td><input type="checkbox" class="cb" value="${esc(s.level + '|' + s.username)}"></td>
-                 <td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${esc(s.no_hp_ortu)}</td>
-                 <td>${s.izin ? esc(s.izin) + ' (terverifikasi)' : s.sudah_alfa ? 'Sudah Alfa' : 'Belum masuk'}</td>
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Semua siswa sudah presensi masuk.</p>';
-      pasangCentang('bb');
+      daftarCari('bb', d.siswa,
+        s => `${s.nama} ${s.kelas} ${s.username}`,
+        h => `<table>
+          <tr><th>${kotakSemua}</th><th>Nama</th><th>Kelas</th><th>HP ortu</th><th>Keterangan</th></tr>
+          ${h.map(({x: s}) => `
+            <tr>
+              <td><input type="checkbox" class="cb" value="${esc(s.level + '|' + s.username)}"></td>
+              <td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${esc(s.no_hp_ortu)}</td>
+              <td>${s.izin ? esc(s.izin) + ' (terverifikasi)' : s.sudah_alfa ? 'Sudah Alfa' : 'Belum masuk'}</td>
+            </tr>`).join('')}
+        </table>`,
+        {ph: 'Cari nama atau kelas…', kosong: '<p class="mut">Semua siswa sudah presensi masuk.</p>'});
       $('bwa').innerHTML = '';
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
@@ -2239,12 +2303,13 @@ function tabLaporan() {
         level: $('lv').value, kelas: $('kl').value.trim()
       });
       note('m', `${d.hari_efektif} hari efektif${d.libur.length ? ` · ${d.libur.length} hari libur dilewati` : ''}.`);
-      $('lp').innerHTML = d.siswa.length
-        ? `<table>
-             <tr>${HD.map(h => `<th>${h}</th>`).join('')}</tr>
-             ${d.siswa.map(s => `<tr${s.alfa ? ' class="bad"' : ''}>${baris(s).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}
-           </table>`
-        : '<p class="mut">Tidak ada siswa.</p>';
+            daftarCari('lp', d.siswa,
+        s => `${s.nama} ${s.kelas} ${s.username}`,
+        h => `<table>
+          <tr>${HD.map(x => `<th>${x}</th>`).join('')}</tr>
+          ${h.map(({x: s}) => `<tr${s.alfa ? ' class="bad"' : ''}>${baris(s).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}
+        </table>`,
+        {ph: 'Cari nama atau kelas…', kosong: '<p class="mut">Tidak ada siswa.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   }
 
@@ -2302,22 +2367,22 @@ function tabWA() {
   const muat = async () => {
     try {
       const d = await api('waList', {level: $('wl').value, status: $('ws').value});
-      $('wk').innerHTML = d.length
-        ? `<table>
-             <tr><th>${kotakSemua}</th><th>Waktu</th><th>Siswa</th><th>No HP</th><th>Pesan</th><th>Status</th><th>Aksi</th></tr>
-             ${d.map(x => `
-               <tr>
-                 <td><input type="checkbox" class="cb" value="${esc(x.id)}"></td>
-                 <td>${esc(x.waktu.slice(0, 16))}</td>
-                 <td>${esc(x.nama)}</td>
-                 <td>${esc(x.no_hp)}</td>
-                 <td style="white-space:normal;min-width:220px">${esc(x.pesan)}</td>
-                 <td>${esc(x.status)}${x.dikirim_oleh ? '<br><span class="mut">' + esc(x.dikirim_oleh) + '</span>' : ''}</td>
-                 <td>${x.status === 'BELUM' ? tautWa(x) : ''}</td>
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Antrean kosong.</p>';
-      pasangCentang('wk');
+            daftarCari('wk', d,
+        x => `${x.nama} ${x.no_hp} ${x.pesan}`,
+        h => `<table>
+          <tr><th>${kotakSemua}</th><th>Waktu</th><th>Siswa</th><th>No HP</th><th>Pesan</th><th>Status</th><th>Aksi</th></tr>
+          ${h.map(({x}) => `
+            <tr>
+              <td><input type="checkbox" class="cb" value="${esc(x.id)}"></td>
+              <td>${esc(x.waktu.slice(0, 16))}</td>
+              <td>${esc(x.nama)}</td>
+              <td>${esc(x.no_hp)}</td>
+              <td style="white-space:normal;min-width:220px">${esc(x.pesan)}</td>
+              <td>${esc(x.status)}${x.dikirim_oleh ? '<br><span class="mut">' + esc(x.dikirim_oleh) + '</span>' : ''}</td>
+              <td>${x.status === 'BELUM' ? tautWa(x) : ''}</td>
+            </tr>`).join('')}
+        </table>`,
+        {ph: 'Cari nama, no HP, atau isi pesan…', kosong: '<p class="mut">Antrean kosong.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
@@ -2368,25 +2433,26 @@ function tabIzin() {
   const muat = async () => {
     try {
       data = await api('izinList', {status: $('fs').value});
-      $('zl').innerHTML = data.length
-        ? `<table>
-             <tr><th>Diajukan</th><th>Siswa</th><th>Kelas</th><th>Jenis</th><th>Tanggal</th><th>Alasan</th><th>Dokumen</th><th>Status</th><th>Aksi</th></tr>
-             ${data.map((z, i) => `
-               <tr>
-                 <td>${esc(z.diajukan.slice(0, 16))}</td>
-                 <td>${esc(z.nama)}</td>
-                 <td>${esc(z.kelas)}</td>
-                 <td>${esc(z.jenis)}</td>
-                 <td>${esc(z.tgl_mulai)}${z.tgl_selesai !== z.tgl_mulai ? ' s/d ' + esc(z.tgl_selesai) : ''}</td>
-                 <td style="white-space:normal;min-width:180px">${esc(z.alasan)}</td>
-                 <td>${String(z.file_url).startsWith('https://') ? `<a href="${esc(z.file_url)}" target="_blank" rel="noopener">Buka</a>` : '-'}</td>
-                 <td>${esc(z.status)}${z.catatan_admin ? '<br><span class="mut">' + esc(z.catatan_admin) + '</span>' : ''}</td>
-                 <td style="white-space:nowrap">${z.status === 'MENUNGGU'
-                   ? `<button class="gold sm" data-a="s" data-i="${i}">Setujui</button> <button class="del sm" data-a="t" data-i="${i}">Tolak</button>`
-                   : ''}</td>
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Tidak ada pengajuan.</p>';
+            daftarCari('zl', data,
+        z => `${z.nama} ${z.kelas} ${z.jenis} ${z.alasan} ${z.status}`,
+        h => `<table>
+          <tr><th>Diajukan</th><th>Siswa</th><th>Kelas</th><th>Jenis</th><th>Tanggal</th><th>Alasan</th><th>Dokumen</th><th>Status</th><th>Aksi</th></tr>
+          ${h.map(({x: z, i}) => `
+            <tr>
+              <td>${esc(z.diajukan.slice(0, 16))}</td>
+              <td>${esc(z.nama)}</td>
+              <td>${esc(z.kelas)}</td>
+              <td>${esc(z.jenis)}</td>
+              <td>${esc(z.tgl_mulai)}${z.tgl_selesai !== z.tgl_mulai ? ' s/d ' + esc(z.tgl_selesai) : ''}</td>
+              <td style="white-space:normal;min-width:180px">${esc(z.alasan)}</td>
+              <td>${String(z.file_url).startsWith('https://') ? `<a href="${esc(z.file_url)}" target="_blank" rel="noopener">Buka</a>` : '-'}</td>
+              <td>${esc(z.status)}${z.catatan_admin ? '<br><span class="mut">' + esc(z.catatan_admin) + '</span>' : ''}</td>
+              <td style="white-space:nowrap">${z.status === 'MENUNGGU'
+                ? `<button class="gold sm" data-a="s" data-i="${i}">Setujui</button> <button class="del sm" data-a="t" data-i="${i}">Tolak</button>`
+                : ''}</td>
+            </tr>`).join('')}
+        </table>`,
+        {ph: 'Cari nama, kelas, atau alasan…', paksa: $('fs').value === 'MENUNGGU', kosong: '<p class="mut">Tidak ada pengajuan.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
@@ -2696,23 +2762,23 @@ function tabGuru() {
       <div class="wrap" id="gl"></div>
     </div>`;
 
-  const muat = async () => {
+    const muat = async () => {
     try {
       data = await api('guruList');
-      $('gl').innerHTML = data.length
-        ? `<table>
-             <tr><th>${kotakSemua}</th><th>Username</th><th>Nama</th><th>Akun</th><th>Aksi</th></tr>
-             ${data.map((x, i) => `
-               <tr>
-                 <td><input type="checkbox" class="cb" value="${esc(x.username)}"></td>
-                 <td>${esc(x.username)}</td>
-                 <td>${esc(x.nama)}</td>
-                 <td>${x.aktif === false || String(x.aktif).toUpperCase() === 'FALSE' ? '<span class="bad">Nonaktif</span>' : 'Aktif'}</td>
-                 ${aksiSel(i)}
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Belum ada guru. Isi formulir atau unggah templat.</p>';
-      pasangCentang('gl');
+      daftarCari('gl', data,
+        x => `${x.username} ${x.nama}`,
+        h => `<table>
+          <tr><th>${kotakSemua}</th><th>Username</th><th>Nama</th><th>Akun</th><th>Aksi</th></tr>
+          ${h.map(({x, i}) => `
+            <tr>
+              <td><input type="checkbox" class="cb" value="${esc(x.username)}"></td>
+              <td>${esc(x.username)}</td>
+              <td>${esc(x.nama)}</td>
+              <td>${x.aktif === false || String(x.aktif).toUpperCase() === 'FALSE' ? '<span class="bad">Nonaktif</span>' : 'Aktif'}</td>
+              ${aksiSel(i)}
+            </tr>`).join('')}
+        </table>`,
+        {ph: 'Cari username atau nama guru…', kosong: '<p class="mut">Belum ada guru. Isi formulir atau unggah templat.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
@@ -2768,7 +2834,7 @@ function tabAkun() {
           <select id="ap"><option value="siswa">Siswa</option><option value="guru">Guru</option><option value="admin">Admin</option></select></div>
         <div><label for="al">Level (siswa)</label>
           <select id="al"><option value="">Semua</option><option>X</option><option>XI</option><option>XII</option></select></div>
-        <div><label for="ac">Cari username/nama</label><input id="ac"></div>
+        
         <button class="gold" id="ak">Cari</button>
       </div>
       <div class="row" style="margin-top:8px">
@@ -2792,20 +2858,19 @@ function tabAkun() {
 
   const muat = async () => {
     try {
-      const d = await api('akunList', {peran: $('ap').value, level: $('al').value, cari: $('ac').value});
-      $('al2').innerHTML = d.length
-        ? `<p class="mut">${d.length} akun${d.length >= 1500 ? ' (dibatasi 1500, persempit pencarian)' : ''}.</p>
-           <table>
-             <tr><th>${kotakSemua}</th><th>Username</th><th>Nama</th><th>Level</th><th>Kelas</th><th>Status</th></tr>
-             ${d.map(x => `
-               <tr>
-                 <td><input type="checkbox" class="cb" value="${esc(x.username)}"></td>
-                 <td>${esc(x.username)}</td><td>${esc(x.nama)}</td><td>${esc(x.level)}</td><td>${esc(x.kelas)}</td>
-                 <td>${x.aktif ? 'Aktif' : '<span class="bad">Nonaktif</span>'}</td>
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Tidak ada akun.</p>';
-      pasangCentang('al2');
+      const d = await api('akunList', {peran: $('ap').value, level: $('al').value});
+      daftarCari('al2', d,
+        x => `${x.username} ${x.nama} ${x.kelas}`,
+        h => `<table>
+          <tr><th>${kotakSemua}</th><th>Username</th><th>Nama</th><th>Level</th><th>Kelas</th><th>Status</th></tr>
+          ${h.map(({x}) => `
+            <tr>
+              <td><input type="checkbox" class="cb" value="${esc(x.username)}"></td>
+              <td>${esc(x.username)}</td><td>${esc(x.nama)}</td><td>${esc(x.level)}</td><td>${esc(x.kelas)}</td>
+              <td>${x.aktif ? 'Aktif' : '<span class="bad">Nonaktif</span>'}</td>
+            </tr>`).join('')}
+        </table>`,
+        {ph: 'Cari username, nama, atau kelas…', kosong: '<p class="mut">Tidak ada akun.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
@@ -2892,27 +2957,28 @@ async function tabKelas() {
     <div id="m"></div>
     <div class="card"><h2>Daftar kelas</h2><div class="wrap" id="kl"></div></div>`;
 
-  const muat = async () => {
+    const muat = async () => {
     try {
       d = await api('kelasList');
-      $('kl').innerHTML = d.length
-        ? `<table>
-             <tr><th>Level</th><th>Kelas</th><th>Wali kelas</th><th>Siswa</th><th>Jadwal</th><th>Aksi</th></tr>
-             ${d.map((k, i) => `
-               <tr>
-                 <td>${esc(k.level)}</td>
-                 <td>${esc(k.kelas)}</td>
-                 <td>${esc(k.nama_wali) || '<span class="mut">-</span>'}</td>
-                 <td>${k.siswa}</td>
-                 <td>${k.jadwal}</td>
-                 <td style="white-space:nowrap">
-                   <button class="ghost sm" data-a="w" data-i="${i}">Wali</button>
-                   <button class="ghost sm" data-a="n" data-i="${i}">Ganti nama</button>
-                   <button class="del sm" data-a="h" data-i="${i}">Hapus</button>
-                 </td>
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Belum ada kelas.</p>';
+      daftarCari('kl', d,
+        k => `${k.level} ${k.kelas} ${k.nama_wali}`,
+        h => `<table>
+          <tr><th>Level</th><th>Kelas</th><th>Wali kelas</th><th>Siswa</th><th>Jadwal</th><th>Aksi</th></tr>
+          ${h.map(({x: k, i}) => `
+            <tr>
+              <td>${esc(k.level)}</td>
+              <td>${esc(k.kelas)}</td>
+              <td>${esc(k.nama_wali) || '<span class="mut">-</span>'}</td>
+              <td>${k.siswa}</td>
+              <td>${k.jadwal}</td>
+              <td style="white-space:nowrap">
+                <button class="ghost sm" data-a="w" data-i="${i}">Wali</button>
+                <button class="ghost sm" data-a="n" data-i="${i}">Ganti nama</button>
+                <button class="del sm" data-a="h" data-i="${i}">Hapus</button>
+              </td>
+            </tr>`).join('')}
+        </table>`,
+        {awal: true, ph: 'Cari kelas atau wali kelas…', kosong: '<p class="mut">Belum ada kelas.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
@@ -2992,52 +3058,56 @@ function tabJadwal() {
       <div class="wrap" id="jl"></div>
     </div>`;
 
-  const muat = async () => {
+    const muat = async () => {
     try {
       [dm, dj] = await Promise.all([api('mapelList'), api('jadwalList'), muatJam()]);
+      dm.sort((a, b) => cmpAlami(a.nama_mapel, b.nama_mapel));
+      dj.sort((a, b) => cmpAlami(a.kelas, b.kelas) || HARI_.indexOf(a.hari) - HARI_.indexOf(b.hari) || String(a.jam_mulai).localeCompare(String(b.jam_mulai)));
       const nm = {};
       dm.forEach(x => nm[String(x.kode).toUpperCase()] = x.nama_mapel);
       pakai = {};
       dj.forEach(x => { const k = String(x.mapel).toUpperCase(); pakai[k] = (pakai[k] || 0) + 1; });
 
-      $('ml').innerHTML = dm.length
-        ? `<table>
-             <tr><th>${kotakSemua}</th><th>Kode</th><th>Nama mapel</th><th>Dipakai</th><th>Aksi</th></tr>
-             ${dm.map((x, i) => `
-               <tr>
-                 <td><input type="checkbox" class="cb" value="${esc(x.kode)}"></td>
-                 <td>${esc(x.kode)}</td>
-                 <td>${esc(x.nama_mapel)}</td>
-                 <td>${pakai[String(x.kode).toUpperCase()] || 0} jadwal</td>
-                 ${aksiSel(i)}
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Belum ada mapel.</p>';
-      pasangCentang('ml');
+      daftarCari('ml', dm,
+        x => `${x.kode} ${x.nama_mapel}`,
+        h => `<table>
+          <tr><th>${kotakSemua}</th><th>Kode</th><th>Nama mapel</th><th>Dipakai</th><th>Aksi</th></tr>
+          ${h.map(({x, i}) => `
+            <tr>
+              <td><input type="checkbox" class="cb" value="${esc(x.kode)}"></td>
+              <td>${esc(x.kode)}</td>
+              <td>${esc(x.nama_mapel)}</td>
+              <td>${pakai[String(x.kode).toUpperCase()] || 0} jadwal</td>
+              ${aksiSel(i)}
+            </tr>`).join('')}
+        </table>`,
+        {ph: 'Cari kode atau nama mapel…', kosong: '<p class="mut">Belum ada mapel.</p>'});
 
       const bad = dj.filter(x => x.kelas_ada === false).length;
-      $('jl').innerHTML = dj.length
-        ? `${bad ? `<div class="msg err">${bad} baris jadwal (bertanda ⚠) memakai nama kelas yang tidak ada di data siswa, sehingga tidak tampil di presensi dan rekap. Hapus baris tersebut, lalu impor ulang dengan nama kelas yang sama persis.</div><button class="ghost" id="cw" style="margin-bottom:8px">Centang yang bertanda ⚠</button>` : ''}
-           <table>
-             <tr><th>${kotakSemua}</th><th>Hari</th><th>Jam</th><th>Kelas</th><th>Mapel</th><th>Guru</th><th>Aksi</th></tr>
-             ${dj.map((x, i) => `
-               <tr>
-                 <td><input type="checkbox" class="cb" value="${x.baris}" data-w="${x.kelas_ada === false ? 1 : 0}"></td>
-                 <td>${esc(x.hari)}</td>
-                 <td>${esc(jamKe(x.jam_mulai, x.jam_selesai) || '-')} <span class="mut">(${esc(x.jam_mulai)}-${esc(x.jam_selesai)})</span></td>
-                 <td>${x.kelas_ada === false ? '⚠ ' : ''}${esc(x.kelas)}</td>
-                 <td>${esc(nm[String(x.mapel).toUpperCase()] || x.mapel)}</td>
-                 <td>${esc(x.guru_username)}</td>
-                 ${aksiSel(i)}
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Belum ada jadwal. Unduh templat, isi, lalu unggah.</p>';
-      pasangCentang('jl');
-
-      if ($('cw')) $('cw').onclick = () => {
-        document.querySelectorAll('#jl .cb').forEach(c => c.checked = c.dataset.w === '1');
-        const ca = document.querySelector('#jl .ca'); if (ca) ca.checked = false;
-      };
+      daftarCari('jl', dj,
+        x => `${x.hari} ${x.kelas} ${nm[String(x.mapel).toUpperCase()] || x.mapel} ${x.guru_username}`,
+        h => `${bad ? `<div class="msg err">${bad} baris jadwal (bertanda ⚠) memakai nama kelas yang tidak ada di data siswa, sehingga tidak tampil di presensi dan rekap. Hapus baris tersebut, lalu impor ulang dengan nama kelas yang sama persis.</div><button class="ghost" id="cw" style="margin-bottom:8px">Centang yang bertanda ⚠</button>` : ''}
+          <table>
+            <tr><th>${kotakSemua}</th><th>Hari</th><th>Jam</th><th>Kelas</th><th>Mapel</th><th>Guru</th><th>Aksi</th></tr>
+            ${h.map(({x, i}) => `
+              <tr>
+                <td><input type="checkbox" class="cb" value="${x.baris}" data-w="${x.kelas_ada === false ? 1 : 0}"></td>
+                <td>${esc(x.hari)}</td>
+                <td>${esc(jamKe(x.jam_mulai, x.jam_selesai) || '-')} <span class="mut">(${esc(x.jam_mulai)}-${esc(x.jam_selesai)})</span></td>
+                <td>${x.kelas_ada === false ? '⚠ ' : ''}${esc(x.kelas)}</td>
+                <td>${esc(nm[String(x.mapel).toUpperCase()] || x.mapel)}</td>
+                <td>${esc(x.guru_username)}</td>
+                ${aksiSel(i)}
+              </tr>`).join('')}
+          </table>`,
+        {ph: 'Cari kelas, hari, mapel, atau guru…',
+         kosong: '<p class="mut">Belum ada jadwal. Unduh templat, isi, lalu unggah.</p>',
+         sesudah: () => {
+           if ($('cw')) $('cw').onclick = () => {
+             document.querySelectorAll('#jl .cb').forEach(c => c.checked = c.dataset.w === '1');
+             const ca = document.querySelector('#jl .ca'); if (ca) ca.checked = false;
+           };
+         }});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
@@ -3910,19 +3980,20 @@ async function tabJurnalWali() {
   const muat = async () => {
     try {
       data = await api('jwList', {kelas: $('jk').value, dari: $('j1').value, sampai: $('j2').value});
-      $('jl').innerHTML = data.length
-        ? `<table>
-             <tr><th>No</th><th>Tanggal pembinaan</th><th>Isi pembinaan</th><th>Keterangan</th><th>Aksi</th></tr>
-             ${data.map((x, i) => `
-               <tr>
-                 <td>${i + 1}</td>
-                 <td>${esc(tglIndo(x.tanggal))}</td>
-                 <td class="pre">${esc(nomori(x.isi))}</td>
-                 <td style="white-space:normal">${esc(x.keterangan)}</td>
-                 ${aksiSel(i)}
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Belum ada jurnal pada rentang ini.</p>';
+            daftarCari('jl', data,
+        x => `${x.tanggal} ${x.isi} ${x.keterangan}`,
+        h => `<table>
+          <tr><th>No</th><th>Tanggal pembinaan</th><th>Isi pembinaan</th><th>Keterangan</th><th>Aksi</th></tr>
+          ${h.map(({x, i}) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${esc(tglIndo(x.tanggal))}</td>
+              <td class="pre">${esc(nomori(x.isi))}</td>
+              <td style="white-space:normal">${esc(x.keterangan)}</td>
+              ${aksiSel(i)}
+            </tr>`).join('')}
+        </table>`,
+        {awal: true, ph: 'Cari tanggal, isi, atau keterangan…', kosong: '<p class="mut">Belum ada jurnal pada rentang ini.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
@@ -4055,22 +4126,23 @@ async function tabAgenda() {
     const f = $('fk').value === '' ? {} : {kelas: kmx($('fk').value).kelas, mapel: kmx($('fk').value).mapel};
     try {
       data = await api('agList', {dari: $('a1').value, sampai: $('a2').value, ...f});
-      $('al').innerHTML = data.length
-        ? `<table>
-             <tr><th>No</th><th>Hari/Tanggal</th><th>Jam</th><th>Kelas</th><th>Mapel</th><th>Materi</th><th>Absensi</th><th>Aksi</th></tr>
-             ${data.map((x, i) => `
-               <tr>
-                 <td>${i + 1}</td>
-                 <td>${esc(tglIndo(x.tanggal))}</td>
-                 <td>${esc(x.jam_ke)}</td>
-                 <td>${esc(x.kelas)}</td>
-                 <td>${esc(x.nama_mapel)}</td>
-                 <td class="pre">${esc(x.materi)}</td>
-                 <td>H = ${x.hadir} · TH = ${x.tidak_hadir}</td>
-                 ${aksiSel(i)}
-               </tr>`).join('')}
-           </table>`
-        : '<p class="mut">Belum ada agenda pada rentang ini.</p>';
+            daftarCari('al', data,
+        x => `${x.tanggal} ${x.kelas} ${x.nama_mapel} ${x.materi} ${x.uraian}`,
+        h => `<table>
+          <tr><th>No</th><th>Hari/Tanggal</th><th>Jam</th><th>Kelas</th><th>Mapel</th><th>Materi</th><th>Absensi</th><th>Aksi</th></tr>
+          ${h.map(({x, i}) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${esc(tglIndo(x.tanggal))}</td>
+              <td>${esc(x.jam_ke)}</td>
+              <td>${esc(x.kelas)}</td>
+              <td>${esc(x.nama_mapel)}</td>
+              <td class="pre">${esc(x.materi)}</td>
+              <td>H = ${x.hadir} · TH = ${x.tidak_hadir}</td>
+              ${aksiSel(i)}
+            </tr>`).join('')}
+        </table>`,
+        {awal: true, ph: 'Cari tanggal, kelas, mapel, atau materi…', kosong: '<p class="mut">Belum ada agenda pada rentang ini.</p>'});
     } catch (e) { note('m', esc(e.message), 'err'); }
   };
 
