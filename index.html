@@ -1640,10 +1640,11 @@ async function ambilWajah(o) {
   w.innerHTML = `
     <video playsinline muted autoplay style="width:100%;max-width:420px;border-radius:12px;transform:scaleX(-1);background:#222"></video>
     <div id="fs" style="font-weight:600;text-align:center;min-height:48px;max-width:420px"></div>
+    <div id="fd" style="font-size:11px;opacity:.6"></div>
     <button class="ghost" id="fb" style="color:#fff;border-color:#fff">Batal</button>`;
   document.body.appendChild(w);
 
-  const vid = w.querySelector('video'), fs = w.querySelector('#fs');
+  const vid = w.querySelector('video'), fs = w.querySelector('#fs'), fd = w.querySelector('#fd');
   let batal = false, stream;
   w.querySelector('#fb').onclick = () => { batal = true; };
 
@@ -1653,7 +1654,7 @@ async function ambilWajah(o) {
 
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        video: {facingMode: 'user', width: {ideal: 640}, height: {ideal: 480}},
+        video: {facingMode: 'user', width: {ideal: 480}, height: {ideal: 360}, frameRate: {ideal: 30}},
         audio: false
       });
     } catch (e) {
@@ -1662,46 +1663,62 @@ async function ambilWajah(o) {
     vid.srcObject = stream;
     await vid.play();
 
-    const opt = new faceapi.TinyFaceDetectorOptions({inputSize: 224, scoreThreshold: 0.5});
+    // detektor kecil untuk kedipan (cepat), detektor biasa untuk mengambil data wajah (akurat)
+    const optCepat = new faceapi.TinyFaceDetectorOptions({inputSize: 160, scoreThreshold: 0.4});
+    const optAmbil = new faceapi.TinyFaceDetectorOptions({inputSize: 224, scoreThreshold: 0.5});
     const d2  = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const ear = p => (d2(p[1], p[5]) + d2(p[2], p[4])) / (2 * d2(p[0], p[3]));
+    const backend = (window.faceapi && faceapi.tf && faceapi.tf.getBackend) ? faceapi.tf.getBackend() : '?';
 
-    let tahap = 'cari', n = 0, tutup = false, ebuka = 0;
+    let tahap = 'cari', n = 0, tutup = false, ebuka = 0, lastE = 0, tLast = 0, fr = 0;
     const base = [], descs = [], mulai = Date.now();
 
     while (!batal) {
-      if (Date.now() - mulai > 60000) {
+      if (Date.now() - mulai > 90000) {
         throw new Error('Waktu habis. Pastikan wajah terlihat jelas dan cahaya cukup, lalu coba lagi.');
       }
-      await jeda(30);
+      await jeda(1);
 
       if (tahap === 'ambil') {
-        fs.textContent = 'Tahan sebentar, mengambil data wajah…';
-        const d = await faceapi.detectSingleFace(vid, opt).withFaceLandmarks(true).withFaceDescriptor();
-        if (d) { descs.push(Array.from(d.descriptor, x => +x.toFixed(5))); await jeda(250); }
+        fs.textContent = `Tahan sebentar, mengambil data wajah… (${descs.length}/${o.frames})`;
+        const d = await faceapi.detectSingleFace(vid, optAmbil).withFaceLandmarks(true).withFaceDescriptor();
+        if (d) { descs.push(Array.from(d.descriptor, x => +x.toFixed(5))); await jeda(120); }
         if (descs.length >= o.frames) break; else continue;
       }
 
-      const det = await faceapi.detectSingleFace(vid, opt).withFaceLandmarks(true);
-      if (!det) { fs.textContent = 'Arahkan wajah Anda ke kamera…'; continue; }
+      const det = await faceapi.detectSingleFace(vid, optCepat).withFaceLandmarks(true);
+      fr++;
+      const now = Date.now();
+      fd.textContent = `${backend} · ${(fr * 1000 / (now - mulai)).toFixed(1)} fps` + (ebuka ? ` · dasar ${ebuka.toFixed(2)}` : '');
+
+      if (!det) {
+        // wajah hilang sesaat setelah mata menyipit = mata sedang tertutup
+        if (tahap === 'kedip' && !tutup && lastE && now - tLast < 600 && lastE < ebuka * 0.9) tutup = true;
+        else if (!tutup) fs.textContent = 'Arahkan wajah Anda ke kamera…';
+        continue;
+      }
       if (det.detection.box.width < vid.videoWidth * 0.28) { fs.textContent = 'Dekatkan wajah ke kamera.'; continue; }
 
       const e = (ear(det.landmarks.getLeftEye()) + ear(det.landmarks.getRightEye())) / 2;
+      lastE = e; tLast = now;
+      fd.textContent += ` · EAR ${e.toFixed(2)}`;
 
       if (tahap === 'cari') {
         base.push(e);
-        fs.textContent = 'Hadap kamera dan tahan sebentar…';
+        fs.textContent = 'Hadap kamera, mata terbuka, tahan sebentar…';
         if (base.length >= 8) {
           base.sort((a, b) => a - b);
-          ebuka = base[base.length >> 1];
+          ebuka = base[Math.floor(base.length * 0.75)];   // persentil 75 = mata terbuka
           tahap = 'kedip';
         }
         continue;
       }
 
-      fs.textContent = `Kedipkan mata ${o.kedip - n} kali lagi`;
-      if (!tutup && e < ebuka * 0.72) tutup = true;
-      else if (tutup && e > ebuka * 0.88) {
+      fs.textContent = `Kedipkan mata pelan-pelan ${o.kedip - n} kali lagi`;
+      if (!tutup) {
+        if (e < ebuka * 0.82) tutup = true;
+        else if (e > ebuka * 0.9) ebuka = ebuka * 0.9 + e * 0.1;   // dasar menyesuaikan diri
+      } else if (e > ebuka * 0.92) {
         tutup = false;
         if (++n >= o.kedip) tahap = 'ambil';
       }
