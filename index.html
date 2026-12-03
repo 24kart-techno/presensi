@@ -732,27 +732,46 @@ function tabSiswaLaporan() {
   });
   $('cari').onclick = muat;
 
-    async function muat() {
+  async function muat() {
+    const e1 = $('d1'), e2 = $('d2');
+    if (!e1 || !e2) return;
+    note('m', 'Memuat…');
     try {
-      siswaData = await api('siswaList', {level: $('lv').value});
-      daftarCari('tb', siswaData,
-        s => `${s.username} ${s.nama} ${s.kelas} ${s.no_hp_ortu}`,
-        h => `<table>
-          <tr><th>${kotakSemua}</th><th>Username</th><th>Nama</th><th>Kelas</th><th>HP ortu</th><th>Wajah</th><th>Akun</th><th>Aksi</th></tr>
-          ${h.map(({x: s, i}) => `
-            <tr>
-              <td><input type="checkbox" class="cb" value="${esc(s.username)}"></td>
-              <td>${esc(s.username)}</td>
-              <td>${esc(s.nama)}</td>
-              <td>${esc(s.kelas)}</td>
-              <td>${esc(s.no_hp_ortu)}</td>
-              <td>${s.wajah ? 'Terdaftar' : '-'}</td>
-              <td>${s.aktif === false || String(s.aktif).toUpperCase() === 'FALSE' ? '<span class="bad">Nonaktif</span>' : 'Aktif'}</td>
-              ${aksiSel(i, ` <button class="ghost sm" data-a="r" data-i="${i}">Reset wajah</button>`)}
-            </tr>`).join('')}
-        </table>`,
-        {ph: 'Cari username, nama, kelas, atau no HP…', kosong: '<p class="mut">Belum ada siswa di level ini. Isi formulir atau unggah templat.</p>'});
-    } catch (e) { note('m', esc(e.message), 'err'); }
+      const p = {dari: e1.value, sampai: e2.value};
+      const [d, mp] = await Promise.all([api('laporanSaya', p), api('laporanMapelSaya', p)]);
+      if (!$('hasil') || !$('hasilm')) return;
+      note('m', '');
+
+      $('hasil').innerHTML = d.length
+        ? `<table>
+            <tr><th>Tanggal</th><th>Jam</th><th>Jenis</th><th>Status</th><th>Skor wajah</th><th>Jarak (m)</th></tr>
+            ${d.map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(x.jam)}</td><td>${esc(x.jenis)}</td><td>${esc(x.status)}</td><td>${esc(x.skor)}</td><td>${esc(x.jarak)}</td></tr>`).join('')}
+          </table>`
+        : '<p class="mut">Belum ada data presensi masuk/pulang pada rentang ini.</p>';
+
+      const sum = {};
+      mp.forEach(x => {
+        const s = sum[x.mapel] = sum[x.mapel] || {H: 0, S: 0, I: 0, A: 0};
+        if (s[x.status] !== undefined) s[x.status]++;
+      });
+
+      $('hasilm').innerHTML = mp.length
+        ? `<table>
+            <tr><th>Mapel</th><th>H</th><th>S</th><th>I</th><th>A</th></tr>
+            ${Object.keys(sum).sort().map(k => `<tr><td>${esc(k)}</td><td>${sum[k].H}</td><td>${sum[k].S}</td><td>${sum[k].I}</td><td>${sum[k].A}</td></tr>`).join('')}
+          </table>
+          <details style="margin-top:8px">
+            <summary>Rincian per tanggal</summary>
+            <table>
+              <tr><th>Tanggal</th><th>Mapel</th><th>Pertemuan</th><th>Status</th><th>Alasan</th></tr>
+              ${mp.map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(x.mapel)}</td><td>${esc(x.pertemuan)}</td><td>${esc(x.status)}</td><td style="white-space:normal">${esc(x.alasan)}</td></tr>`).join('')}
+            </table>
+          </details>`
+        : '<p class="mut">Belum ada presensi mata pelajaran pada rentang ini.</p>';
+    } catch (e) {
+      const baris = String(e.stack || '').split('\n')[1] || '';
+      note('m', esc(e.message) + '<br><small>' + esc(baris.trim().slice(-60)) + '</small>', 'err');
+    }
   }
 
   document.querySelector('[data-r=h]').click();
@@ -1810,15 +1829,15 @@ async function jalankanPresensi(jenis) {
   }
 }
 
-async function jalankanPresensi_(jenis) {
+async function jalankanPresensi_() {
   try {
-    const m = await api('presensiMulai', {jenis});
+    const m = await api('presensiMulai', {jenis: 'auto'});
+    const jenis = m.jenis;
     let kode = '', lok = {lat: null, lng: null, akurasi: null};
 
-    // kode layar sekolah (mode KODE atau GPS_KODE)
     if (m.mode_lokasi !== 'GPS') {
       const v = await dlg({
-        judul: 'Kode layar sekolah',
+        judul: 'Presensi ' + jenis + ' · kode layar sekolah',
         pesan: 'Ketik kode 6 digit yang sedang tampil di layar sekolah.',
         fields: [{label: 'Kode'}], ya: 'Lanjut', batal: true
       });
@@ -1826,8 +1845,6 @@ async function jalankanPresensi_(jenis) {
       kode = v[0];
     }
 
-    // PERUBAHAN (panduan bagian 8): jarak dicek di HP, tanpa panggilan presensiLokasi.
-    // Server tetap memverifikasi ulang di presensiKirim.
     if (m.mode_lokasi !== 'KODE') {
       note('ps', 'Membaca lokasi… (izinkan akses lokasi bila diminta)');
       lok = await ambilLokasi(m.akurasi_maks);
@@ -1842,7 +1859,7 @@ async function jalankanPresensi_(jenis) {
     if (!w) return note('ps', 'Dibatalkan.');
 
     note('ps', 'Memverifikasi…');
-    await jeda(Math.random() * 1200);   // PERUBAHAN: sebar beban server saat banyak siswa presensi
+    await jeda(Math.random() * 1200);
 
     const h = await api('presensiKirim', {
       nonce: m.nonce, jenis, ...lok, kode,
@@ -1858,13 +1875,39 @@ async function jalankanPresensi_(jenis) {
       (h.flags.length ? ' Data ditandai untuk ditinjau admin: ' + h.flags.join(', ') + '.' : ''),
       'Berhasil'
     );
-    localStorage.removeItem('bs_' + sess.user.username);   // PERUBAHAN: segarkan cache beranda siswa
+    localStorage.removeItem('bs_' + sess.user.username);
     kartuPresensi(true);
 
   } catch (e) {
     if (e.message === 'WAJAH_BELUM') return daftarWajah().then(() => kartuPresensi(true));
     note('ps', esc(e.message), 'err');
   }
+}
+
+// ---------- status lokasi langsung untuk siswa ----------
+let lokWatch = null;
+function stopLokasi() {
+  if (lokWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(lokWatch);
+  lokWatch = null;
+}
+function pantauLokasi(id, L) {
+  stopLokasi();
+  const el = $(id); if (!el) return;
+  if (!L) { el.innerHTML = ''; return; }
+  if (!navigator.geolocation) { el.innerHTML = '<div class="msg err">Peramban ini tidak mendukung lokasi.</div>'; return; }
+  const tampil = (cls, t) => { const e = $(id); if (e) e.innerHTML = `<div class="msg ${cls}" style="margin:0">${t}</div>`; };
+  tampil('', '📍 Membaca lokasi… (izinkan akses lokasi bila diminta)');
+  lokWatch = navigator.geolocation.watchPosition(p => {
+    if (!$(id)) return stopLokasi();
+    const c = p.coords, jr = Math.round(jarakM(c.latitude, c.longitude, L.lat, L.lng)), ak = Math.round(c.accuracy);
+    if (jr - ak > L.radius)       tampil('err', `❌ <b>Di luar area sekolah</b> · ${jr} m dari titik sekolah (radius ${L.radius} m). Dekati sekolah untuk presensi.`);
+    else if (ak > L.akurasi_maks) tampil('', `📍 Sinyal GPS belum akurat (±${ak} m, perlu ≤ ${L.akurasi_maks} m). Pindah ke tempat terbuka.`);
+    else if (jr <= L.radius)      tampil('ok', `✅ <b>Di area sekolah</b> · ${jr} m dari titik sekolah (radius ${L.radius} m, akurasi ±${ak} m)`);
+    else                          tampil('err', `❌ <b>Di luar area sekolah</b> · ${jr} m dari titik sekolah (radius ${L.radius} m). Dekati sekolah untuk presensi.`);
+  }, e => tampil('err', e.code === 1
+      ? 'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di pengaturan peramban.'
+      : 'Lokasi tidak bisa dibaca. Aktifkan GPS.'),
+  {enableHighAccuracy: true, maximumAge: 10000, timeout: 20000});
 }
 
 // ---------- kartu presensi hari ini ----------
@@ -1878,23 +1921,31 @@ async function kartuPresensi(ulang) {
       ? `<b>${j === 'masuk' ? 'Masuk' : 'Pulang'}:</b> ${esc(h[j].jam)} · ${esc(h[j].status)}`
       : `<span class="mut">${j === 'masuk' ? 'Masuk' : 'Pulang'}: belum (jam ${esc(s.jam[j][0])}-${esc(s.jam[j][1])})</span>`;
 
-    const isi = s.libur ? `<div class="msg">Hari libur: ${esc(s.libur)}. Tidak ada presensi.</div>`
-      : !s.hari_aktif ? '<div class="msg">Hari ini bukan hari presensi.</div>'
-      : !s.wajah ? '<div class="msg">Wajah Anda belum didaftarkan. Daftarkan sekali untuk bisa presensi.</div><button class="gold" id="dw">Daftarkan wajah</button>'
-      : `<div class="row">
-           <button class="gold" id="pm"${h.masuk ? ' disabled data-selesai="1"' : ''}>Presensi masuk</button>
-           <button class="gold" id="pp"${h.pulang ? ' disabled data-selesai="1"' : ''}>Presensi pulang</button>
-         </div>`;
+    let isi;
+    if (s.libur) isi = `<div class="msg">Hari libur: ${esc(s.libur)}. Tidak ada presensi.</div>`;
+    else if (!s.hari_aktif) isi = '<div class="msg">Hari ini bukan hari presensi.</div>';
+    else if (!s.wajah) isi = '<div class="msg">Wajah Anda belum didaftarkan. Daftarkan sekali untuk bisa presensi.</div><button class="gold" id="dw">Daftarkan wajah</button>';
+    else {
+      const t = s.jam_server, selesaiHariIni = t >= s.jam.pulang[0] ? !!h.pulang : (t <= s.jam.masuk[1] ? !!h.masuk : false);
+      const hint = t >= s.jam.pulang[0]
+        ? (h.pulang ? 'Presensi pulang sudah tercatat.' : 'Sekarang akan tercatat sebagai presensi <b>pulang</b>.')
+        : t <= s.jam.masuk[1]
+          ? (h.masuk ? 'Presensi masuk sudah tercatat. Pulang dibuka ' + esc(s.jam.pulang[0]) + '.' : 'Sekarang akan tercatat sebagai presensi <b>masuk</b>.')
+          : 'Di luar jam presensi.';
+      isi = `<button class="gold" id="pm" style="width:100%"${selesaiHariIni ? ' disabled data-selesai="1"' : ''}>📸 Presensi</button>
+             <p class="mut" style="text-align:center">${hint}</p>`;
+    }
 
     d.innerHTML = `
       <h2>Presensi hari ini · ${esc(s.tanggal)}</h2>
       <p>${baris('masuk')}<br>${baris('pulang')}</p>
+      <div id="lk" style="margin-bottom:8px"></div>
       ${isi}
       <div id="ps"></div>`;
 
+    pantauLokasi('lk', s.hari_aktif ? s.lokasi : null);
     if ($('dw')) $('dw').onclick = async () => { await daftarWajah(); kartuPresensi(true); };
-    if ($('pm')) $('pm').onclick = () => jalankanPresensi('masuk');
-    if ($('pp')) $('pp').onclick = () => jalankanPresensi('pulang');
+    if ($('pm')) $('pm').onclick = () => jalankanPresensi('auto');
   } catch (e) { d.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
 }
 
@@ -4410,6 +4461,7 @@ function dashSiswa() {
 }
 
 function siswaBuka(k) {
+  stopLokasi();
   SK = k;
   document.querySelectorAll('.sn .nv').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   $('mid').classList.toggle('on', k === 'presensi');
@@ -4466,6 +4518,7 @@ async function berandaSiswaUI() {
           <div><small>Presensi Pulang</small><b>${WIB(h.pulang && h.pulang.jam)}</b></div>
         </div>
         <div class="cp">${stat}</div>
+        <div id="lkb" style="margin-top:8px"></div>
       </div>
 
       <div class="qm">${menu.map(([k, i, t]) => `<button data-g="${k}"><span class="ic">${i}</span>${t}</button>`).join('')}</div>
@@ -4492,14 +4545,13 @@ async function berandaSiswaUI() {
     document.querySelectorAll('#isi [data-g]').forEach(b => b.onclick = () => aksi(b.dataset.g));
     $('bl').onclick = () => siswaBuka('info');
     $('kl').onclick = () => siswaBuka(L.kurang.includes('wajah') ? 'presensi' : 'profil');
+    pantauLokasi('lkb', d.hari_aktif ? d.lokasi : null);
 
-    // muat model wajah di latar belakang (hemat data bila Data Saver aktif)
     if (d.hari_aktif && !(navigator.connection && navigator.connection.saveData)) {
       setTimeout(() => muatFaceApi().catch(() => {}), 2500);
     }
   };
 
-  // tampil cepat dari simpanan, lalu segarkan dari server
   let dariCache = false;
   try {
     const c = JSON.parse(localStorage.getItem(kunci) || 'null');
